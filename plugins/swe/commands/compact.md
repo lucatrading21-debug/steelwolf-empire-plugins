@@ -11,7 +11,7 @@ in `skills/compact/SKILL.md`. Riferimento completo body: vedi SKILL.md.
 
 ## Sequenza obbligatoria
 
-1. **Threshold:** 60-70% context usage trigger compact mirato (NON wholesale clear)
+1. **Threshold:** 60-70% della **finestra di auto-compact** (la mostra `/autocompact`; dalla CC 2.1.334 ~400K sui modelli 1M), non del contesto massimo: compact mirato (NON wholesale clear). Dalla swe 1.21.0 l'hook `PreCompact` aggiunge da solo le istruzioni Empire a OGNI compattazione (anche automatica); questo comando resta il gesto manuale per salvare le bozze prima.
 
 2. **Pre-compact write (LL-Empire-003 mandate):**
    - Salva qualsiasi draft sostanziale su filesystem ENTRO 1 turno

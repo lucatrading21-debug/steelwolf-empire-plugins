@@ -7,6 +7,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.23.0] - swe 1.21.0 - 2026-12-08
+
+> **S220 (Hub, PREDATOR) B12: istruzioni di compattazione Empire a ogni compattazione.** GO owner 08/12 12:32.
+> Ricerca (Hub WORKLOG 170): doc ufficiale Claude Code hooks - PreCompact (matcher `manual` = `/compact`, `auto` = auto-compact e
+> idle compaction): se l'hook esce 0 e non blocca, il suo stdout diventa istruzioni per il riassunto. Claude Code 2.1.334 porta
+> l'auto-compact vicino a 400K sui modelli 1M: il momento lo sceglie Claude Code, quindi la soglia manuale di `swe:compact` da sola non basta.
+
+### Added
+- `hooks/pre-compact.js` + voce `PreCompact` (matcher vuoto: manuale e automatica) in `hooks/hooks.json`: stampa le istruzioni Empire
+  (sessione/progetto/PC, decisioni e GO con ora, lavori in corso con file/versioni/sha, comandi in attesa, problemi aperti, regole fisse,
+  prossimo passo; citare i percorsi, non inventare esiti). Solo nel dominio SteelWolf (`_swe-domain.js`); non blocca MAI (errore = exit 0).
+
+### Changed
+- `commands/compact.md`, `skills/compact/SKILL.md`: soglia "60-70% del contesto" -> "60-70% della finestra di auto-compact (`/autocompact`)".
+
 ## [Unreleased] - CI - 2026-10-19
 
 ### Changed
