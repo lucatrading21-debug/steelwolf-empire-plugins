@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-/* SteelWolf Empire - PreCompact hook (Node exec form, Windows-safe). swe 1.21.0, S220 B12.
+/* SteelWolf Empire - PreCompact hook (Node exec form, Windows-safe). swe 1.21.0, S220 B12 (rev. dopo revisione Codex N1: Node termina da solo).
  * Doc ufficiale (code.claude.com/docs/en/hooks, PreCompact): se l'hook esce 0 e non blocca, il suo stdout diventa
  * istruzioni per il riassunto della compattazione, sia con /compact (matcher manual) sia con l'auto-compact (auto).
  * Questo hook NON blocca MAI la compattazione: qualunque errore = uscita 0 senza output. Solo nel dominio SteelWolf.
  * Copyright (c) 2026 Luke SteelWolf - All Rights Reserved. */
+process.exitCode = 0;   // sempre 0; nessun process.exit dopo la scrittura (revisione Codex 08/12 12:38 N1: stdout in coda troncato)
+process.stdout.on("error", () => {});
 try {
-  if (!require("./_swe-domain.js")()) process.exit(0);
-  process.stdout.write([
+  if (require("./_swe-domain.js")()) process.stdout.write([
     "ISTRUZIONI DI COMPATTAZIONE STEELWOLF EMPIRE (hook swe PreCompact) - nel riassunto conserva, in questo ordine:",
     "1. Sessione, progetto, PC e cartella di lavoro (es. S220, Hub predator, PREDATOR).",
     "2. Decisioni e GO dell'owner con l'ora, parola per parola quando decidono cosa fare o non fare.",
@@ -19,4 +20,3 @@ try {
     "Non riassumere il contenuto dei file: cita i percorsi. Non inventare esiti non misurati."
   ].join("\n") + "\n");
 } catch (e) { /* mai bloccare la compattazione */ }
-process.exit(0);
