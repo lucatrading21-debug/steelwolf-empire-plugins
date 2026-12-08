@@ -74,6 +74,21 @@
           }
         ]
       }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/pre-compact.js"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }

@@ -1,5 +1,5 @@
 ---
-description: "Compact mid-session Empire SteelWolf. A 60-70% context usage triggera compact mirato preservando file critici aperti (CLAUDE.md hierarchy, SESSION_LOG, file write-in-progress). Pattern moderno Anthropic 2026: preferire sub-agent (Task tool) per task lunghi → preTokens isolation parent context. Trigger: /swe:compact <istruzione-opzionale>."
+description: "Compact mid-session Empire SteelWolf. A 60-70% della finestra di auto-compact (/autocompact) triggera compact mirato preservando file critici aperti (CLAUDE.md hierarchy, SESSION_LOG, file write-in-progress). Pattern moderno Anthropic 2026: preferire sub-agent (Task tool) per task lunghi → preTokens isolation parent context. Trigger: /swe:compact <istruzione-opzionale>."
 allowed-tools: Read Bash
 ---
 
@@ -16,7 +16,7 @@ Compact mid-session Empire — gestione context window prima della saturazione.
 
 ## §1 — TRIGGER THRESHOLD
 
-A 60-70% context usage:
+A 60-70% della finestra di auto-compact (`/autocompact`, ~400K sui modelli 1M da CC 2.1.334; l'hook PreCompact swe 1.21.0 copre comunque ogni compattazione):
 
 - Anthropic 2026 best practice: compact **mirato**, NON wholesale clear
 - Preserva file critici in context: CLAUDE.md hierarchy, SESSION_LOG ultime entry, file write-in-progress
