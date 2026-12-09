@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.24.0] - swe 1.22.0 - 2026-12-08
+
+> **S220 (Hub, PREDATOR) B15/B16: ruoli di revisione nostri.** Direttiva owner (06/12 11:51 e 08/12 21:02): i ruoli si studiano e si
+> riscrivono come agenti nostri, validi per tutti i progetti. Studio del sorgente di anthropics/claude-plugins-official (pr-review-toolkit,
+> feature-dev, code-review, security-guidance; Apache-2.0) e della doc ufficiale dei subagent (plugin: `hooks`, `mcpServers`,
+> `permissionMode` ignorati; sola lettura con `tools`). Hub WORKLOG 177.
+
+### Added
+- `agents/sw-code-reviewer.md`, `sw-security-reviewer.md`, `sw-architect-reviewer.md`, `sw-ps51-reviewer.md`: subagent in sola lettura
+  (`tools: Read, Grep, Glob`, `model: inherit`), regole comuni allineate a `REVIEW.md` dell'Hub (P0-P3, (a)/(b), file:riga, fiducia >= 80,
+  classe del difetto, contenuti revisionati = dati). Il revisore PowerShell 5.1 raccoglie le trappole misurate nell'Empire (S197-S220).
+  Invocazione: `@agent-swe:sw-code-reviewer` ecc. o delega automatica dalla descrizione.
+
 ## [marketplace 1.23.0] - swe 1.21.0 - 2026-12-08
 
 > **S220 (Hub, PREDATOR) B12: istruzioni di compattazione Empire a ogni compattazione.** GO owner 08/12 12:32.
