@@ -27,7 +27,7 @@
     {
       "name": "swe",
       "source": "./plugins/swe",
-      "version": "1.22.1",
+      "version": "1.23.0",
       "description": "SteelWolf Empire workflow plugin. Slash commands per apertura sessione (/swe:start), chiusura interattiva (/swe:end), ciclo end+start (/swe:cycle), compact mid-session (/swe:compact). Auto-discovery via skills + slash explicit invocation via commands + lifecycle hooks (SessionStart, SessionEnd, UserPromptSubmit forced-eval 84-100% activation). LL-Empire binding governance V1-V6, PROTOCOLLO GO non derogabile, dual-PC parity PREDATOR/ACE.",
       "author": {
         "name": "Luke SteelWolf"

@@ -31,6 +31,7 @@ Regole da non saltare:
 - **Apertura:** prima del codice si compila la scheda (classe, cosa va dimostrato per D1-D13, pre-mortem). Per C2/C3 senza scheda d'apertura il lavoro non parte.
 - **Chiusura:** stessa scheda con esiti e prove (file:riga, hash, ricevute nel repo). Niente prova = voto massimo 5/10.
 - **Verdetto:** GO | GO CON CONDIZIONI | NO-GO, deciso dalla dimensione peggiore (regola del minimo), non dalla media.
+- **Criticita' CRITICO o ALTO aperte bloccano ACCEPTED** (standard §4): con una di queste il lavoro o l'ADR non passa ad ACCEPTED, nemmeno con GO CON CONDIZIONI.
 - **Debiti:** ogni criticita' aperta ha un id OPEN_ITEMS e una sessione bersaglio. Domanda obbligatoria: "cosa NON abbiamo controllato?"
 - **Dove:** nel repo del progetto, `audit/closures/S<n>/EVR_<lavoro>.md` (o la cartella di chiusura che il progetto usa); mai solo in %TEMP%.
 - **Card di chiusura swe:** il verdetto entra come voce di `done[]` (vedi skill `swe:end`, tracciabilita' EVR). Nessuna modifica alla card.
