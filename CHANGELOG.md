@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.25.0] - swe 1.22.1 - empire-core 1.1.0 - 2026-12-10
+
+> **S220 (Hub, PREDATOR) L9.32: EVR nella skill quality e nella card di chiusura.** GO owner 10/12 01:39 (pacchetto L9.32 + L9.42).
+> ADR-045 chiedeva, per passare ad ACCEPTED, template e primo EVR (fatti in S219) e l'integrazione nel plugin. Hub WORKLOG 198.
+
+### Changed
+- `empire-core/skills/empire-quality/SKILL.md`: nuova §0 EVR (classi C1/C2/C3, scheda in apertura e chiusura, regola del minimo,
+  niente prova = massimo 5/10, debiti con id OPEN_ITEMS, dove salvarla). Lo standard resta solo nell'Hub (`standards/`), qui il rimando.
+- `swe/skills/end/SKILL.md` §0-bis.2: per ogni lavoro C2/C3 chiuso, una voce `done[]` "EVR <lavoro>: <verdetto>" con punteggio minimo,
+  criticita' aperte e percorso della scheda. Solo contenuto del modello: struttura della card invariata (CARD FREEZE).
+
+---
+
 ## [marketplace 1.24.0] - swe 1.22.0 - 2026-12-08
 
 > **S220 (Hub, PREDATOR) B15/B16: ruoli di revisione nostri.** Direttiva owner (06/12 11:51 e 08/12 21:02): i ruoli si studiano e si
