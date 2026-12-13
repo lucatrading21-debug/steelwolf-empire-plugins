@@ -2,7 +2,7 @@
  * NESSUNA CANCELLAZIONE: gli artefatti restano in --runs=<dir>/<id>, conservata dall'owner.
  * Senza --runs i casi gate sono SKIP dichiarati, mai PASS taciti.
  * uso: node run-tests.mjs --root=<SteelWolf_Empire> [--runs=<dir scrivibile fuori dai repo>] */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, cpSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, cpSync, renameSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -301,7 +301,7 @@ else {
   chk(g9b.code === 0 && /CHAIN_WITHOUT_RECEIPTS/.test(g9b.out), "R9b", "hold-migration senza ricevute: receipt risponde (informativo) e non applica la policy di apertura", `      exit=${g9b.code}`);
 }
 
-if (!RUNS) { for (const id of ["G1","G2","G3","G4","G5","O1","O2","O3","O4","O5","R1","R2","R3","R4","R5","R6","R7","R8","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP23","GP24","GP25","GP26"]) skipped(id, "caso receipt", "--runs=<dir> non indicata"); }
+if (!RUNS) { for (const id of ["G1","G2","G3","G4","G5","O1","O2","O3","O4","O5","R1","R2","R3","R4","R5","R6","R7","R8","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP23","GP24","GP25","GP26","RF1","RF2","RF3","RF4","RF5","RF6","RF7","RF8","RF9","RF10","RF11","RF12","RF13","RF14","RF15","RF16","RF17","RF18","RF19","RF20","RF21","RF22","RF23","CF1","GF1","GF2","GF3","GF4"]) skipped(id, "caso receipt", "--runs=<dir> non indicata"); }
 else {
   const dir = join(resolve(RUNS), "run-" + new Date().toISOString().replace(/[:.]/g, "-"));
   mkdirSync(join(dir, "repo", "_session", "receipts"), { recursive: true });
@@ -414,6 +414,85 @@ else {
   gitq(join(dR, "repo"), ["add", "-A", "_session"]); gitq(join(dR, "repo"), ["commit", "-q", "-m", "ricevuta"]);
   g = rr(dR, "p-r");
   chk(g.code === 2 && /NOT_PULLED S45/.test(g.out) && /pull-first/.test(g.out), "R8", "receipt NEGATIVO: chiusura pubblicata ma non nella storia locale -> NOT_PULLED (rimedio pull, non ripubblicare)", `      exit=${g.code}`);
+  /* ---------- S226 `formerly` (rinomina TA -> ST): ricevute col nome PRECEDENTE dello slug ----------
+   * Catena chiusa col vecchio nome p-old (ultima chiusa S45), index rinominato in p-new con `formerly: p-old@S45`. */
+  const reIdx = (d, body) => writeFileSync(join(d, "idx.yaml"), body);
+  const IDXF = (slug, extra, pfx) => IDX(slug, pfx || "", "enforce", extra);
+  const commitRc = (d, msg) => { gitq(join(d, "repo"), ["add", "-A", "_session"]); gitq(join(d, "repo"), ["commit", "-q", "-m", msg]); };
+  const mkOld = (tag, oldName = "p-old", pfx = "") => { const d = join(resolve(RUNS), "rcpt-" + tag + "-" + stamp()); const hh = mkRepo(d, oldName, pfx, "enforce");
+    writeFileSync(join(d, "repo", "_session", "receipts", `${oldName}_${pfx || "S"}45_CLOSE.json`), REC(oldName, `${pfx || "S"}45`, hh)); commitRc(d, "ricevuta"); return { d, hh }; };
+  const rf = (id, desc, ok, gg) => chk(ok, id, desc, `      exit=${gg.code}`);
+  let F = mkOld("F1"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  const iF = inv(join(F.d, "repo", "_session", "receipts"));
+  g = rr(F.d, "p-new");
+  rf("RF1", "formerly: ricevuta p-old_S45_CLOSE.json riconosciuta dopo la rinomina in p-new -> PASS, ricevute intatte", g.code === 0 && /RECEIPT PASS S45 — p-new/.test(g.out) && /"formerly":"p-old"/.test(g.out) && inv(join(F.d, "repo", "_session", "receipts")) === iF, g);
+  reIdx(F.d, IDXF("p-new", "    formerly: [p-x@S9, p-old@S45]   # due nomi\n"));
+  g = rr(F.d, "p-new");
+  rf("RF2", "formerly in forma lista con commento: riconosciuto", g.code === 0 && /RECEIPT PASS S45/.test(g.out), g);
+  reIdx(F.d, IDXF("p-new"));
+  g = rr(F.d, "p-new");
+  rf("RF3", "NEGATIVO (revisione rilievo 1): rinomina SENZA formerly -> RECEIPT NAME_MISMATCH exit 2, non una transizione", g.code === 2 && /NAME_MISMATCH S45/.test(g.out) && /formerly: <vecchio>@S45/.test(g.out), g);
+  F = mkOld("F4"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  writeFileSync(join(F.d, "repo", "_session", "receipts", "p-old_S45_CLOSE.json"), REC("p-new", "S45", F.hh)); commitRc(F.d, "alterata");
+  g = rr(F.d, "p-new");
+  rf("RF4", "NEGATIVO: file col nome vecchio ma project = nome nuovo (incoerente) -> NOT_PUBLISHED", g.code === 2 && /NOT_PUBLISHED S45/.test(g.out) && /project "p-new"/.test(g.out), g);
+  F = mkOld("F5"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  writeFileSync(join(F.d, "repo", "_session", "receipts", "p-new_S45_CLOSE.json"), REC("p-new", "S45", F.hh)); commitRc(F.d, "doppia");
+  g = rr(F.d, "p-new");
+  rf("RF5", "NEGATIVO: ricevuta S45 sia col nome vecchio sia col nuovo -> STOP, decide l'owner", g.code === 2 && /piu' ricevute di chiusura per S45/.test(g.out), g);
+  F = mkOld("F6"); reIdx(F.d, IDXF("p-new", "    formerly: p-other@S45\n"));
+  g = rr(F.d, "p-new");
+  rf("RF6", "NEGATIVO: ricevuta di un nome NON dichiarato -> NAME_MISMATCH, mai adottata", g.code === 2 && /NAME_MISMATCH S45/.test(g.out) && !/PASS S45/.test(g.out), g);
+  F = mkOld("F7"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  g = rr(F.d, "p-old");
+  rf("RF7", "NEGATIVO: gate chiamato col nome vecchio -> SLUG_RENAMED, nessun alias d'ingresso", g.code === 2 && /SLUG_RENAMED: "p-old"/.test(g.out) && /--slug=p-new/.test(g.out), g);
+  reIdx(F.d, IDXF("p-new", "    formerly: p-new@S45\n"));
+  g = rr(F.d, "p-new");
+  rf("RF8", "NEGATIVO: formerly uguale a uno slug attivo -> index ambiguo, STOP", g.code === 2 && /INDEX_FORMERLY_CONFLICT/.test(g.out), g);
+  reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n") + "  - slug: p-two\n    repo: repo\n    session_log: reg.md\n    briefings: brief\n    branch: dev\n    swe_writes: true\n    session_gate: enforce\n    formerly: p-old@S45\n");
+  g = rr(F.d, "p-new");
+  rf("RF9", "NEGATIVO: stesso nome precedente dichiarato da due progetti -> STOP", g.code === 2 && /INDEX_FORMERLY_CONFLICT/.test(g.out), g);
+  const inval = [["RF10", "[p-old@S45", "lista non chiusa"], ["RF13", "p-old", "limite di sessione mancante"], ["RF14", "null@S45", "valore riservato YAML"],
+    ["RF16", "\"p-old@S45\"", "virgolette"], ["RF17", "p-old@S", "limite senza numero"], ["RF18", "p-old@BA-S45", "prefisso del limite diverso da quello del progetto"]];
+  for (const [id, val, why] of inval) { reIdx(F.d, IDXF("p-new", `    formerly: ${val}\n`)); g = rr(F.d, "p-new");
+    rf(id, `NEGATIVO: formerly ${why} (${val}) -> INDEX_FORMERLY_INVALID`, g.code === 2 && /INDEX_FORMERLY_INVALID/.test(g.out), g); }
+  reIdx(F.d, IDXF("p-new", "    formerly: p-x@S9\n    formerly: p-old@S45\n"));
+  g = rr(F.d, "p-new");
+  rf("RF15", "NEGATIVO (revisione rilievo 4): riga formerly ripetuta -> INVALID, non vince l'ultima in silenzio", g.code === 2 && /INDEX_FORMERLY_INVALID/.test(g.out) && /ripetuta/.test(g.out), g);
+  /* RF11: commit — un receipt di apertura col nome vecchio per lo stesso numero conta: un numero, un receipt */
+  F = mkOld("F11"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  writeFileSync(join(F.d, "repo", "_session", "receipts", "p-old_S46.json"), JSON.stringify({ kind: "session-number", project: "p-old", session: "S46" }));
+  g = run([`--root=${F.d}`, `--index=${join(F.d, "idx.yaml")}`, "--slug=p-new", "--mode=commit", "--session=S46"]);
+  rf("RF11", "NEGATIVO: receipt di apertura S46 col nome vecchio -> il commit col nome nuovo e' rifiutato", g.code === 2 && /esiste gia un receipt per p-new\/S46: p-old_S46.json/.test(g.out), g);
+  /* RF12 (revisione sicurezza P2-1): ricevuta col nome vecchio OLTRE il limite dichiarato -> non vale */
+  F = mkOld("F12"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S44\n"));
+  g = rr(F.d, "p-new");
+  rf("RF12", "NEGATIVO: p-old_S45 con formerly p-old@S44 (oltre il limite) -> NOT_PUBLISHED, il nome vecchio non vale per sempre", g.code === 2 && /NOT_PUBLISHED S45/.test(g.out) && /oltre il limite/.test(g.out), g);
+  /* RF19-RF20 maiuscole: il nome si TROVA senza distinguere, ma project deve essere IDENTICO a quello dichiarato */
+  F = mkOld("F19", "P-Old"); reIdx(F.d, IDXF("p-new", "    formerly: P-Old@S45\n"));
+  g = rr(F.d, "p-new");
+  rf("RF19", "maiuscole: file P-Old_S45, project P-Old, formerly P-Old@S45 -> PASS", g.code === 0 && /RECEIPT PASS S45/.test(g.out), g);
+  reIdx(F.d, IDXF("p-new", "    formerly: p-old@S45\n"));
+  g = rr(F.d, "p-new");
+  rf("RF20", "NEGATIVO (revisione sicurezza P3-2): project P-Old ma formerly dichiarato p-old -> confronto esatto, NOT_PUBLISHED", g.code === 2 && /NOT_PUBLISHED S45/.test(g.out), g);
+  /* RF21 prefisso nativo BA-S con formerly */
+  F = mkOld("F21", "p-ba", "BA-S"); reIdx(F.d, IDXF("p-nb", "    formerly: p-ba@BA-S45\n", "BA-S"));
+  g = rr(F.d, "p-nb");
+  rf("RF21", "prefisso BA-S: p-ba_BA-S45_CLOSE.json con formerly p-ba@BA-S45 -> PASS", g.code === 0 && /RECEIPT PASS BA-S45/.test(g.out) && /"formerly":"p-ba"/.test(g.out), g);
+  /* RF22 ultima chiusura gia' col nome NUOVO: PASS senza il campo formerly */
+  F = mkOld("F22"); reIdx(F.d, IDXF("p-new", "    formerly: p-old@S44\n"));
+  renameSync(join(F.d, "repo", "_session", "receipts", "p-old_S45_CLOSE.json"), join(F.d, "repo", "_session", "receipts", "p-old_S44_CLOSE.json"));   /* la vecchia diventa S44 (rinomina, nessuna cancellazione) */
+  writeFileSync(join(F.d, "repo", "_session", "receipts", "p-new_S45_CLOSE.json"), REC("p-new", "S45", F.hh)); commitRc(F.d, "nome nuovo");
+  g = rr(F.d, "p-new");
+  rf("RF22", "ultima chiusura gia' col nome nuovo -> PASS senza campo formerly", g.code === 0 && /RECEIPT PASS S45/.test(g.out) && !/"formerly"/.test(g.out), g);
+  /* RF23 repo condiviso con un ALTRO progetto attivo: la sua ricevuta non e' un NAME_MISMATCH */
+  F = mkOld("F23", "p-other"); reIdx(F.d, IDXF("p-new") + "  - slug: p-other\n    repo: repo\n    session_log: reg.md\n    briefings: brief\n    branch: dev\n    swe_writes: true\n    session_gate: enforce\n");
+  g = rr(F.d, "p-new");
+  rf("RF23", "repo condiviso: ricevuta di un altro progetto ATTIVO -> transizione come prima, non NAME_MISMATCH", g.code === 0 && /CHAIN_WITHOUT_RECEIPTS/.test(g.out), g);
+  /* CF1 census: index con formerly invalido -> il censimento non mostra APRE */
+  reIdx(F.d, IDXF("p-new", "    formerly: p-old\n"));
+  let gc; try { gc = { out: execFileSync(process.execPath, [join(SESSION_DIR, "census.mjs"), `--root=${F.d}`, `--index=${join(F.d, "idx.yaml")}`], { encoding: "utf8" }), code: 0 }; } catch (e) { gc = { out: String(e.stdout || ""), code: e.status }; }
+  rf("CF1", "census (revisioni P3): index con formerly invalido -> STOP exit 2, mai 'APRE'", gc.code === 2 && /INDEX_FORMERLY_INVALID/.test(gc.out) && !/APRE/.test(gc.out), gc);
   console.log(`  artefatti receipt conservati sotto: ${resolve(RUNS)}/rcpt-*`);
 
   /* ---------- GATE-01 (S217): briefing S<n>_OPEN.md PREPARATO dalla chiusura di S<n-1> ----------
@@ -531,6 +610,21 @@ else {
   writeFileSync(join(P.rp, "brief", "S46-STATO.md"), "stato\n"); gitq(P.rp, ["add", "brief/S46-STATO.md"]); gitq(P.rp, ["commit", "-q", "-m", "merge con lavoro S46"]);
   g = run([...P.a, "--mode=check"]);
   chk(g.code === 2 && !/PASS S46/.test(g.out), "GP26", "GATE-01 NEGATIVO (verifica Codex): S46-STATO.md introdotto solo nella risoluzione di un merge -> STOP", `      exit=${g.code}`);
+  /* GF1-GF3 (S226 formerly): chiusura S45 pubblicata col nome vecchio p-p, index rinominato in p-n */
+  P = mkPrep("GF");
+  writeFileSync(join(P.d, "idx.yaml"), IDXP("p-n") + "    formerly: p-p@S45\n");
+  const aN = [`--root=${P.d}`, `--index=${join(P.d, "idx.yaml")}`, "--slug=p-n"];
+  g = run([...aN, "--mode=check"]);
+  chk(g.code === 0 && /PASS S46 — p-n/.test(g.out) && /"closeReceipt":"p-p_S45_CLOSE.json"/.test(g.out), "GF1", "GATE-01 + formerly: briefing S46 preparato dalla chiusura S45 col nome vecchio -> PASS S46 sullo slug nuovo", `      exit=${g.code}`);
+  /* GF4 (revisione rilievo 2): receipt di APERTURA col nome vecchio (sessione aperta prima della rinomina) -> STOP */
+  writeFileSync(join(P.rp, "_session", "receipts", "p-p_S46.json"), JSON.stringify({ kind: "session-number", project: "p-p", session: "S46" }));
+  g = run([...aN, "--mode=check"]);
+  chk(g.code === 2 && /OPEN_RECEIPT_INCOHERENT/.test(g.out) && !/PASS S46/.test(g.out), "GF4", "GATE-01 + formerly NEGATIVO: S46 aperta col nome vecchio prima della rinomina -> STOP (rinominare solo a sessione chiusa)", `      exit=${g.code}`);
+  renameSync(join(P.rp, "_session", "receipts", "p-p_S46.json"), join(P.d, "GF4-parcheggiato_p-p_S46.json"));   /* spostato fuori, non cancellato */
+  g = run([...aN, "--mode=commit", "--session=S46"]);
+  chk(g.code === 0 && existsSync(join(P.rp, "_session", "receipts", "p-n_S46.json")) && !existsSync(join(P.rp, "_session", "receipts", "p-p_S46.json")), "GF2", "GATE-01 + formerly: il receipt nuovo nasce col nome NUOVO (p-n_S46.json)", `      exit=${g.code}`);
+  g = run([...aN, "--mode=check"]);
+  chk(g.code === 0 && /OPEN S46 — p-n/.test(g.out) && !/PASS S46/.test(g.out), "GF3", "GATE-01 + formerly: dopo il commit la sessione risulta GIA APERTA, mai PASS due volte", `      exit=${g.code}`);
   /* P10 [LIVE] caso reale: ST-Journal all'apertura di S65 (commit d7af1864 = chiusura S64 7c43839c + ricevuta). Clone
    * --shared in --runs: il repo del journal NON viene toccato (oggetti in sola lettura via alternates). */
   if (!existsSync(join(J, ".git"))) { skipped("GP10", "[LIVE] ST-Journal S65", `repo assente: ${J}`); skipped("GP14", "[LIVE] ST-Journal S66 in corso", `repo assente: ${J}`); }
