@@ -7,6 +7,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.26.0] - swe 1.24.0 - 2026-12-14
+
+> **S226 (Hub, PREDATOR) rinomina TA -> ST, decisione owner 14/12 ~00:00:** lo slug di un progetto rinominato cambia, ma
+> la catena delle sessioni e le ricevute gia' pubblicate restano byte per byte com'erano. Primo uso: `ta-knowledge` ->
+> `steelwolf-knowledge`. Revisioni `swe:sw-code-reviewer` e `swe:sw-security-reviewer`: PASS con correzioni (85/100), tutte applicate.
+
+### Added
+- Index `_PROJECTS_INDEX.yaml`: campo `formerly: <vecchio>@<prefisso><n>` (o lista `[a@S3, b@S9]`), con n = ultima sessione chiusa
+  sotto il vecchio nome. Parser in `policy.mjs`.
+- `session-gate.mjs`: le ricevute di CHIUSURA col nome precedente valgono solo se il campo `project` e' identico al nome dichiarato,
+  coerente col nome del file e con sessione <= limite. Due ricevute di chiusura per lo stesso numero (vecchio + nuovo) = STOP.
+  Nella regola "un numero, un receipt" i nomi vecchi contano sempre. Il gate scrive sempre con lo slug attuale.
+- Nuovi esiti di STOP: `SLUG_RENAMED` (gate chiamato col nome vecchio), `INDEX_FORMERLY_INVALID` (limite mancante, virgolette,
+  valori riservati YAML, riga ripetuta, prefisso diverso), `INDEX_FORMERLY_CONFLICT` (nome vecchio = slug attivo o di due progetti),
+  `RECEIPT NAME_MISMATCH` (catena con ricevute di un nome non dichiarato: rinomina senza `formerly`).
+- `census.mjs`: un errore d'index del gate ferma anche il censimento (exit 2), mai "APRE".
+- Test: RF1-RF23, CF1, GF1-GF4 (28 casi, quasi tutti negativi). Suite 170 PASS / 0 FAIL / 2 SKIP sul PC con la radice reale;
+  gate vecchio e nuovo con esito identico su tutti i 15 slug reali (receipt e check).
+
+### Note
+- Rinominare solo a sessione CHIUSA e rinominare `_status/<slug>.yaml` nello stesso commit dell'index: una sessione aperta col
+  nome vecchio resta STOP (fail-closed) in check, verify e close (GF4).
+- Non coperto: `swe-publish.ps1` col nome vecchio risponde "slug assente dall'index" (fail-closed) invece di indicare il nome nuovo.
+
+---
+
 ## [marketplace 1.25.0] - swe 1.23.0 - empire-core 1.1.0 - 2026-12-10
 
 > **S220 (Hub, PREDATOR) L9.32: EVR nella skill quality e nella card di chiusura.** GO owner 10/12 01:39 (pacchetto L9.32 + L9.42).

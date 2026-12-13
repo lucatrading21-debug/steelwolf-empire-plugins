@@ -5,7 +5,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { nextSession } from "./swe-next-session.mjs";
-import { POLICIES } from "./policy.mjs";
+import { POLICIES, resolveProject } from "./policy.mjs";
 import { resolveBriefings } from "./briefings.mjs";
 const arg = (k, d) => { const a = process.argv.find(v => v.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : d; };
 const ROOT = resolve(arg("root", "."));
@@ -26,6 +26,9 @@ for (const line of readFileSync(IDX, "utf8").split(/\r?\n/)) {
   else if ((m = line.match(/^\s*session_gate:\s*([^\s#]+)/))) cur.gate = m[1];
 }
 console.log(`CENSIMENTO MIGRAZIONE GATE · index: ${IDX}\n`);
+/* S226 (revisioni P3): il censimento legge l'index con un parser proprio; gli errori d'INDEX del gate (slug duplicati,
+ * formerly invalido o in conflitto) fermano il gate di TUTTI i progetti, quindi qui non si puo' mostrare "APRE". */
+if (out.length) { const ck = resolveProject(ROOT, out[0].slug, IDX); if (ck.error && /^INDEX_/.test(ck.error)) { console.log(`  STOP: ${ck.error}`); process.exit(2); } }
 const rows = [];
 for (const p of out) {
   if (p.swe_writes === false) { rows.push([p.slug, "-", "DOMINIO ESTERNO", "n/a", "swe non apre sessioni qui"]); continue; }

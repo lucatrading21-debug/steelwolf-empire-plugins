@@ -199,6 +199,29 @@ const root = A("root"), slug = A("slug");
 if (!root || !slug) die(3, ["--root e --slug sono obbligatori"]);
 const P = resolveProject(root, slug, A("index", null));
 if (P.error) die(2, [P.error]);
+/* S226 (rinomina TA -> ST): le ricevute GIA' scritte possono portare un nome precedente dello slug (index `formerly`,
+ * regole in policy.mjs). NAMES = slug attuale + nomi precedenti, minuscoli: servono a TROVARE i file e, nella regola
+ * "un numero, un receipt", a contare anche i receipt col nome vecchio (piu' severo). La VALIDITA' di una ricevuta di
+ * chiusura e' piu' stretta (closeOk): campo project IDENTICO al nome dichiarato nell'index (slug o nome vecchio, senza
+ * ignorare maiuscole: revisione S226 P3-2), coerente col nome del file e, per un nome vecchio, sessione <= limite
+ * dichiarato (P2-1). Due ricevute di chiusura per lo stesso numero (vecchio + nuovo) = STOP. Il gate scrive con P.slug. */
+const FORMER = P.formerly || [];
+const NAMES = [P.slug, ...FORMER.map(f => f.name)].map(x => x.toLowerCase());
+const isMine = (proj) => typeof proj === "string" && NAMES.includes(proj.toLowerCase());
+const closeHits = (dir, S) => (existsSync(dir) ? readdirSync(dir) : [])
+  .filter(n => NAMES.some(k => n.toLowerCase() === `${k}_${S}_close.json`.toLowerCase()));
+const nameOf = (file, S) => file.slice(0, file.length - `_${S}_CLOSE.json`.length).toLowerCase();
+const numOf = (S) => { const m = String(S).match(/(\d+)$/); return m ? parseInt(m[1], 10) : NaN; };
+/* null = valida; stringa = motivo del rifiuto */
+const closeOk = (file, S, project) => {
+  const fn = nameOf(file, S);
+  if (fn === P.slug.toLowerCase()) return project === P.slug ? null : `project "${project}", atteso "${P.slug}"`;
+  const f = FORMER.find(x => x.name.toLowerCase() === fn);
+  if (!f) return `nome "${fn}" non dichiarato`;
+  if (project !== f.name) return `project "${project}", atteso "${f.name}" (nome precedente dichiarato in formerly, coerente col nome del file)`;
+  if (!(numOf(S) <= f.until)) return `ricevuta col nome precedente "${f.name}" per ${S}, oltre il limite formerly ${f.name}@${P.prefix}${f.until}: dopo la rinomina le chiusure si pubblicano col nome nuovo`;
+  return null;
+};
 
 /* --mode=receipt (S211, D13 Empire-wide — S210_D13_EMPIRE_DESIGN sez. 5.2 + 7-ter F2/F3). PRE-CARD, READ-ONLY.
  * Applica start §0-ter.4-e per slug: la ricevuta di pubblicazione dell'ULTIMA SESSIONE CHIUSA e' una decisione della
@@ -207,26 +230,40 @@ if (P.error) die(2, [P.error]);
  * Esiti: PASS 0 · CHAIN_WITHOUT_RECEIPTS 0 · PASS_UNVERIFIED_GIT 0 · NOT_PUBLISHED 2 · NOT_PULLED 2 · NO_AUTHORITATIVE_SOURCE 2 */
 if (mode === "receipt") {
   const rdir = join(P.repoPath, "_session", "receipts");
-  const mine = (n) => n.toLowerCase().startsWith((P.slug + "_").toLowerCase()) && n.toLowerCase().endsWith("_close.json");
+  const mine = (n) => NAMES.some(k => n.toLowerCase().startsWith(k + "_")) && n.toLowerCase().endsWith("_close.json");
   const closes = existsSync(rdir) ? readdirSync(rdir).filter(mine) : [];
   const say = (verdict, code, extra) => {
     console.log(`SESSION GATE: RECEIPT ${verdict}${extra && extra.session ? " " + extra.session : ""} — ${P.slug} (mode=receipt READ-ONLY: nessun file creato o modificato)`);
     console.log(JSON.stringify({ project: P.slug, prefix: P.prefix, policy: P.gate, mode: "receipt", verdict, receiptsDir: rdir, ...extra }));
     process.exit(code);
   };
+  /* Revisione codice S226 rilievo 1: rinomina SENZA formerly. Se il registro dichiara un'ultima chiusa e nella cartella
+   * c'e' una sua ricevuta con un nome che non e' ne' uno slug attivo ne' un nome precedente dichiarato, la catena c'e'
+   * ma ha un altro nome: STOP, non una transizione con exit 0. */
+  if (!closes.length && existsSync(rdir)) {
+    const rex0 = existsSync(P.registry);
+    const c0 = rex0 ? nextSession(readFileSync(P.registry, "utf8"), { prefix: P.prefix, briefings: resolveBriefings(P.briefings), registryExists: rex0, bootstrap: P.bootstrap }) : null;
+    if (c0 && c0.source === "block" && c0.lastClosed) {
+      const act = (P.activeSlugs || []).map(x => x.toLowerCase());
+      const tail = `_${c0.lastClosed}_close.json`.toLowerCase();
+      const foreign = readdirSync(rdir).filter(n => n.toLowerCase().endsWith(tail) && !act.includes(nameOf(n, c0.lastClosed)) && !NAMES.includes(nameOf(n, c0.lastClosed)));
+      if (foreign.length) die(2, [`RECEIPT NAME_MISMATCH ${c0.lastClosed} — ${P.slug}: il registro dichiara ${c0.lastClosed} chiusa e nella cartella c'e' ${foreign.join(", ")}, con un nome che non e' ne' uno slug attivo ne' un nome precedente dichiarato. Se il progetto e' stato rinominato, dichiara nell'index \`formerly: <vecchio>@${c0.lastClosed}\`.`]);
+    }
+  }
   if (!closes.length) say("CHAIN_WITHOUT_RECEIPTS", 0, { dirExists: existsSync(rdir), note: "transizione D13: la catena non ha ancora una ricevuta di chiusura; non retroattivo, non bloccante" });
   const rex = existsSync(P.registry), rtx = rex ? readFileSync(P.registry, "utf8") : "";
   const c = nextSession(rtx, { prefix: P.prefix, briefings: resolveBriefings(P.briefings), registryExists: rex, bootstrap: P.bootstrap });
   if (c.source !== "block" || !c.lastClosed) die(2, [`RECEIPT NO_AUTHORITATIVE_SOURCE — ${P.slug}: la catena ha ricevute (${closes.length}) ma il registro non ha un blocco STATO NUMERAZIONE leggibile (fonte=${c.source}): l'ultima sessione chiusa non e' determinabile`]);
   const S = c.lastClosed, want = `${P.slug}_${S}_CLOSE.json`;
-  const hit = readdirSync(rdir).find(n => n.toLowerCase() === want.toLowerCase());
+  const hits = closeHits(rdir, S), hit = hits.length === 1 ? hits[0] : null;
   const bad = [];
-  if (!hit) bad.push(`ricevuta ${want} assente in ${rdir} (ricevute presenti: ${closes.join(", ")})`);
+  if (!hits.length) bad.push(`ricevuta ${want} assente in ${rdir}${NAMES.length > 1 ? ` (cercati anche i nomi precedenti: ${NAMES.slice(1).join(", ")})` : ""} (ricevute presenti: ${closes.join(", ")})`);
+  if (hits.length > 1) bad.push(`piu' ricevute di chiusura per ${S}: ${hits.join(", ")} — nome vecchio e nuovo insieme, decide l'owner`);
   let rec = null, rp = hit ? join(rdir, hit) : null;
   if (hit) { try { rec = JSON.parse(readFileSync(rp, "utf8")); } catch (e) { bad.push(`ricevuta illeggibile: ${e.message}`); } }
   if (rec) {
     if (rec.kind !== "session-close") bad.push(`kind "${rec.kind}", atteso "session-close"`);
-    if (rec.project !== P.slug) bad.push(`project "${rec.project}", atteso "${P.slug}"`);
+    const why = closeOk(hit, S, rec.project); if (why) bad.push(why);
     if (rec.session !== S) bad.push(`session "${rec.session}", attesa "${S}"`);
     if (P.branch && rec.branch !== P.branch) bad.push(`branch "${rec.branch}", atteso "${P.branch}" (index)`);
     if (!/^[0-9a-f]{40}$/.test(String(rec.head || ""))) bad.push(`head non e' uno sha a 40 hex`);
@@ -241,7 +278,7 @@ if (mode === "receipt") {
   if (tracked === false) die(2, [`RECEIPT NOT_PUBLISHED ${S} — ${P.slug}: ricevuta presente ma NON committata (${rp}). Il secondo push del publisher e' mancato o e' una ricevuta v1: committala (swe-publish.ps1 -Kind work con manifest = la ricevuta).`]);
   const anc = git(["merge-base", "--is-ancestor", rec.head, "HEAD"]);
   if (anc === false) die(2, [`RECEIPT NOT_PULLED ${S} — ${P.slug}: la chiusura ${rec.head.slice(0, 7)} e' pubblicata ma NON e' nella storia locale: questo PC e' indietro. Rimedio: pull-first (SESSION_PROTOCOL §2.2), non ripubblicare.`]);
-  say("PASS", 0, { session: S, receipt: rp, head: rec.head, branch: rec.branch, tracked: true, ancestor: true });
+  say("PASS", 0, { session: S, receipt: rp, head: rec.head, branch: rec.branch, tracked: true, ancestor: true, ...(nameOf(hit, S) !== P.slug.toLowerCase() ? { formerly: rec.project } : {}) });
 }
 
 /* POLICY hold-migration: nessuna apertura, e il rimedio e' nominato. */
@@ -369,10 +406,11 @@ const prepared = (() => {
   const rel = relative(P.repoPath, join(P.briefings, beyond[0])).split("\\").join("/");
   if (!rel || rel.startsWith("../") || rel === ".." || /^[a-zA-Z]:/.test(rel) || rel.startsWith("/")) return null;
   const rdir = join(P.repoPath, "_session", "receipts");
-  const want = `${P.slug}_${r.lastClosed}_CLOSE.json`;
-  if (!existsSync(join(rdir, want))) return null;
+  const hits = closeHits(rdir, r.lastClosed);
+  if (hits.length !== 1) return null;
+  const want = hits[0];
   let rec; try { rec = JSON.parse(readFileSync(join(rdir, want), "utf8")); } catch { return null; }
-  if (!rec || rec.kind !== "session-close" || rec.project !== P.slug || rec.session !== r.lastClosed) return null;
+  if (!rec || rec.kind !== "session-close" || closeOk(want, r.lastClosed, rec.project) !== null || rec.session !== r.lastClosed) return null;
   if (!/^[0-9a-f]{40}$/.test(String(rec.head || "")) || !Array.isArray(rec.files) || !rec.files.includes(rel)) return null;
   const env = { ...process.env, GIT_OPTIONAL_LOCKS: "0" };
   const ok = (args) => { try { execFileSync("git", ["-C", P.repoPath, ...args], { stdio: "ignore", env }); return true; } catch { return false; } };
@@ -451,7 +489,7 @@ if (prepared && mode === "check") {
   for (const f of (existsSync(odir) ? readdirSync(odir) : [])) {
     if (!f.toLowerCase().endsWith(".json")) continue;
     let e; try { e = JSON.parse(readFileSync(join(odir, f), "utf8")); } catch { die(2, [`[OPEN_RECEIPT_UNREADABLE] ${f}: JSON illeggibile nella cartella receipts; non posso escludere che ${r.next} sia gia' aperta. Decide l'owner.`]); }
-    if (!e || e.project !== P.slug || e.session !== r.next) continue;
+    if (!e || !isMine(e.project) || e.session !== r.next) continue;
     /* revisione Codex S217, bloccante 1: una ricevuta di CHIUSURA (o di qualunque altro tipo) della sessione proposta
      * dimostra che quella sessione e' gia' esistita: mai PASS, mai OPEN. */
     if (e.kind !== "session-number") die(2, [`[NEXT_ALREADY_RECORDED] ${r.next}: in ${f} c'e' una ricevuta di tipo "${e.kind}" per la sessione proposta: ${r.next} risulta gia' esistita. Nessuna apertura: decide l'owner.`]);
@@ -481,7 +519,7 @@ if (given && resolvePath(given) !== out) die(3, [`--receipt="${given}" non e' il
 for (const f of readdirSync(dir)) {
   if (!f.toLowerCase().endsWith(".json")) continue;   /* .JSON incluso (revisione Codex S217, bloccante 3) */
   let e; try { e = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
-  if (e.project === P.slug && e.session === r.next)
+  if (isMine(e.project) && e.session === r.next)
     die(2, [`esiste gia un receipt per ${P.slug}/${r.next}: ${f} — un numero, un receipt. Rimuoverlo e' decisione owner.`]);
 }
 try { writeFileSync(out, JSON.stringify({ kind: "session-number", version: 4, ...ident, session: r.next,
