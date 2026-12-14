@@ -7,6 +7,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.27.0] - swe 1.25.0 - 2026-12-15
+
+> **S226 (Hub, PREDATOR):** nei thread dei progetti Claude Code la chiusura di ST-Trader S3 ha stampato le note due volte
+> (thread e coordinatore) e la card non e' arrivata all'owner. Il nucleo delle scrivanie dice che le note le scrive solo
+> il coordinatore, ma il contratto dei comandi imponeva il fallback testuale.
+
+### Changed
+- `commands/start.md`, `end.md`, `cycle.md` (contratto card, identico nei tre): nuovo paragrafo "Thread di un progetto con
+  coordinatore": card resa con renderer + verify e allegata come file, niente `SWE TEXT FALLBACK` ne' note in chat, al
+  coordinatore solo l'esito breve (fatto, controlli, comando del publisher, percorso della card).
+- `skills/start/SKILL.md`, `skills/end/SKILL.md`: rimando di una riga a quella regola.
+
 ## [marketplace 1.26.0] - swe 1.24.0 - 2026-12-14
 
 > **S226 (Hub, PREDATOR) rinomina TA -> ST, decisione owner 14/12 ~00:00:** lo slug di un progetto rinominato cambia, ma
