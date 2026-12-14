@@ -3,6 +3,8 @@ description: "Apertura sessione Empire SteelWolf. Pull-first 11 repo (LL-Empire-
 allowed-tools: Read Bash Grep Glob
 ---
 
+> **Thread di progetto con coordinatore (swe 1.25.0):** vale la regola del contratto nei comandi: card allegata come file, niente fallback testuale ne' note in chat, al coordinatore solo l'esito breve.
+
 > Copyright © 2026 Luke SteelWolf — All Rights Reserved. See LICENSE.
 
 # EMPIRE START v1.6

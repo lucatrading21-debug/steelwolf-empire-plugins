@@ -3,6 +3,8 @@ description: "Chiusura sessione Empire SteelWolf protocollo D6. Step 0 chiusura 
 allowed-tools: Read Edit Write Bash Grep
 ---
 
+> **Thread di progetto con coordinatore (swe 1.25.0):** vale la regola del contratto nei comandi: card allegata come file, niente fallback testuale ne' note in chat, al coordinatore solo l'esito breve.
+
 > Copyright © 2026 Luke SteelWolf — All Rights Reserved. See LICENSE.
 
 # EMPIRE END v1.2
