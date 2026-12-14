@@ -3,7 +3,7 @@ description: "Apertura sessione Empire SteelWolf. Pull-first 11 repo (LL-Empire-
 allowed-tools: Read Bash Grep Glob
 ---
 
-> **Thread di progetto con coordinatore (swe 1.25.0):** vale la regola del contratto nei comandi: card allegata come file, niente fallback testuale ne' note in chat, al coordinatore solo l'esito breve.
+> **Thread di progetto con coordinatore (swe 1.25.1):** la card si mostra come sempre; il thread non scrive note di sessione in chat, al coordinatore solo l'esito breve (regola nel contratto dei comandi).
 
 > Copyright © 2026 Luke SteelWolf — All Rights Reserved. See LICENSE.
 

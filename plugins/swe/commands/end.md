@@ -81,12 +81,11 @@ visual card SWE.** È ammesso soltanto un output testuale etichettato esplicitam
 `SWE TEXT FALLBACK`, derivato dagli stessi dati del modello. Non è una card canonica,
 non soddisfa il CARD FREEZE visuale, e non va presentato come equivalente.
 
-**Thread di un progetto con coordinatore (swe 1.25.0, S226).** Se la scrivania ha il nucleo
-`.claude/rules/steelwolf-core.md` che affida le note di sessione al coordinatore (thread di un progetto
-Claude Code): la card si rende con renderer + verify come sopra e si **allega come file**
-(`S<n>-<apertura|chiusura>-card.html`). **Niente** `SWE TEXT FALLBACK`, **niente** note o recap lunghi in
-chat. Al coordinatore va solo l'esito breve: cosa e' stato fatto, controlli, comando del publisher,
-percorso della card. La conferma dell'owner arriva tramite il coordinatore.
+**Thread di un progetto con coordinatore (swe 1.25.1, S226).** La card si rende e si **mostra come
+sempre** (renderer + verify + `show_widget`): la card si deve vedere. Cambia solo il testo: se il nucleo
+`.claude/rules/steelwolf-core.md` della scrivania affida le note di sessione al coordinatore, il thread
+**non** scrive note di sessione ne' recap lunghi in chat; al coordinatore va solo l'esito breve (cosa e'
+stato fatto, controlli, comando del publisher). Le note le scrive il coordinatore.
 
 **Card congelata (CARD FREEZE S166, resa strutturale in S192/R1).** La struttura, lo stile e
 il comportamento della card sono UNICI e di proprieta' del renderer: opening, handoff e closing
