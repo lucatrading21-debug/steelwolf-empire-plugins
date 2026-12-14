@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.27.1] - swe 1.25.1 - 2026-12-15
+
+> **S226, correzione su ordine dell'owner:** la 1.25.0 diceva di allegare la card come file nei thread dei progetti,
+> senza misura che il thread non potesse mostrarla. Owner: "la card si deve vedere, i thread la creano come finora".
+
+### Fixed
+- Contratto card (start/end/cycle) e SKILL: la card si rende e si mostra come sempre (`show_widget`). Resta solo la regola
+  sul testo: nei thread con coordinatore niente note di sessione ne' recap lunghi in chat.
+
 ## [marketplace 1.27.0] - swe 1.25.0 - 2026-12-15
 
 > **S226 (Hub, PREDATOR):** nei thread dei progetti Claude Code la chiusura di ST-Trader S3 ha stampato le note due volte
