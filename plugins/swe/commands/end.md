@@ -81,8 +81,11 @@ visual card SWE.** È ammesso soltanto un output testuale etichettato esplicitam
 `SWE TEXT FALLBACK`, derivato dagli stessi dati del modello. Non è una card canonica,
 non soddisfa il CARD FREEZE visuale, e non va presentato come equivalente.
 
-**Thread di un progetto con coordinatore (swe 1.25.1, S226).** La card si rende e si **mostra come
-sempre** (renderer + verify + `show_widget`): la card si deve vedere. Cambia solo il testo: se il nucleo
+**Thread di un progetto con coordinatore (swe 1.25.2, S226).** La card si rende e si **mostra come
+sempre** (renderer + verify): la card si deve vedere. **Strumento per mostrarla:** in un thread di un progetto
+Claude Code usa `mcp__hearthbot__post_widget` con `widget: "show_widget"` e l'HTML reso, senza modificarlo (leggi la
+descrizione dello strumento per i nomi dei campi); `mcp__visualize__show_widget` in quei thread NON compare (misurato
+S226, ST-Trader S4). Nelle sessioni dove c'e' solo `show_widget` (Cowork, Hub) si usa quello. Allega anche il file. Cambia solo il testo: se il nucleo
 `.claude/rules/steelwolf-core.md` della scrivania affida le note di sessione al coordinatore, il thread
 **non** scrive note di sessione ne' recap lunghi in chat; al coordinatore va solo l'esito breve (cosa e'
 stato fatto, controlli, comando del publisher). Le note le scrive il coordinatore.

@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.27.2] - swe 1.25.2 - 2026-12-15
+
+> **S226, misura in ST-Trader S4:** nei thread dei progetti Claude Code `mcp__visualize__show_widget` non mostra la card;
+> `mcp__hearthbot__post_widget` con `widget: "show_widget"` la mostra (vista dall'owner alle 01:36).
+
+### Fixed
+- Contratto card (start/end/cycle) e SKILL: nei thread di progetto la card verificata si mostra con
+  `mcp__hearthbot__post_widget` (widget "show_widget"); `show_widget` resta per Cowork/Hub. Il file si allega comunque.
+
 ## [marketplace 1.27.1] - swe 1.25.1 - 2026-12-15
 
 > **S226, correzione su ordine dell'owner:** la 1.25.0 diceva di allegare la card come file nei thread dei progetti,
