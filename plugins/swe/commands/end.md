@@ -81,11 +81,15 @@ visual card SWE.** È ammesso soltanto un output testuale etichettato esplicitam
 `SWE TEXT FALLBACK`, derivato dagli stessi dati del modello. Non è una card canonica,
 non soddisfa il CARD FREEZE visuale, e non va presentato come equivalente.
 
-**Thread di un progetto con coordinatore (swe 1.25.2, S226).** La card si rende e si **mostra come
+**Thread di un progetto con coordinatore (swe 1.25.3, S226 + S230).** La card si rende e si **mostra come
 sempre** (renderer + verify): la card si deve vedere. **Strumento per mostrarla:** in un thread di un progetto
-Claude Code usa `mcp__hearthbot__post_widget` con `widget: "show_widget"` e l'HTML reso, senza modificarlo (leggi la
-descrizione dello strumento per i nomi dei campi); `mcp__visualize__show_widget` in quei thread NON compare (misurato
-S226, ST-Trader S4). Nelle sessioni dove c'e' solo `show_widget` (Cowork, Hub) si usa quello. Allega anche il file. Cambia solo il testo: se il nucleo
+(cartella collegata **o Remote Control**) usa `mcp__hearthbot__post_widget` con `widget: "show_widget"` e l'HTML reso,
+senza modificarlo (leggi la descrizione dello strumento per i nomi dei campi). Se in quel thread c'e' ANCHE
+`mcp__visualize__show_widget`, NON usarlo: l'owner non vede nulla (misurato S226
+ST-Trader S4 e S230 ST-Observatory S4, thread in Remote Control). Solo dove `mcp__hearthbot__post_widget` non c'e'
+(Cowork, Hub) si usa `show_widget`. **verify-card:** `--model` e' il JSON del blocco `swe-model`, estratto in un file
+temporaneo in `$env:TEMP` (`$TEMP` in Bash; mai il file `.md` intero: esce 3, misurato S230). verify-card si esegue
+anche quando la card arriva gia' pronta dall'hook (livello 1, `card_ready`). Allega anche il file. Cambia solo il testo: se il nucleo
 `.claude/rules/steelwolf-core.md` della scrivania affida le note di sessione al coordinatore, il thread
 **non** scrive note di sessione ne' recap lunghi in chat; al coordinatore va solo l'esito breve (cosa e'
 stato fatto, controlli, comando del publisher). Le note le scrive il coordinatore.
@@ -111,6 +115,8 @@ Esegui workflow chiusura sessione Empire SteelWolf seguendo skill `end` plugin s
 in `skills/end/SKILL.md`. Riferimento completo body: vedi SKILL.md.
 
 ## Sequenza obbligatoria
+
+0-pre. **Guardia della scrivania:** prima della card di chiusura esegui la §0-quinquies della skill `end` (`desk-snapshot --check` se la scrivania ha la guardia; STOP su uscita 1 o 2).
 
 0. **Step 0 — Chiusura interattiva** (simmetrica all'apertura `/swe:start`, dominio SteelWolf N4):
    - Raccogli i dati della entry D6 con un colpo solo, PRIMA di scrivere i file:

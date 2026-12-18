@@ -3,7 +3,7 @@ description: "Chiusura sessione Empire SteelWolf protocollo D6. Step 0 chiusura 
 allowed-tools: Read Edit Write Bash Grep
 ---
 
-> **Thread di progetto con coordinatore (swe 1.25.2):** la card si mostra con `mcp__hearthbot__post_widget` (widget "show_widget"), non con `show_widget`; il thread non scrive note di sessione in chat, al coordinatore solo l'esito breve (regola nel contratto dei comandi).
+> **Thread di progetto con coordinatore (swe 1.25.3):** la card si mostra con `mcp__hearthbot__post_widget` (widget "show_widget"), non con `show_widget` (anche in Remote Control, dove `show_widget` c'e' ma l'owner non vede nulla); il thread non scrive note di sessione in chat, al coordinatore solo l'esito breve (regola nel contratto dei comandi).
 
 > Copyright © 2026 Luke SteelWolf — All Rights Reserved. See LICENSE.
 
@@ -28,6 +28,8 @@ Chiusura sessione Empire — protocollo D6. Massimo 7 righe output finale.
 ---
 
 ## §0-bis — STEP 0: CHIUSURA INTERATTIVA (raccolta dati D6)
+
+> **Prima della card: §0-quinquies** (guardia della scrivania, `desk-snapshot --check`).
 
 Simmetrica all'apertura interattiva di `/swe:start` (§5-bis). **Prima di scrivere qualsiasi file**, raccogli in un colpo solo i dati della entry D6:
 
@@ -121,6 +123,7 @@ conferma D6 + GATE git clean (LL-002/024). L'esperienza resta coerente cross-too
   automatica. Finche' l'owner non applica e **pubblica** il delta sull'Hub, il progetto conserva la
   policy precedente: la chiusura lo dichiara esplicitamente nella consegna.
 - **Roll-up ADR-029**: sovrascrivi `hub/_status/<slug>.yaml` (one-file-per-desk) -> `empire_rollup.py` -> `EMPIRE_STATE.md`. E' il canale con cui il lavoro di progetto risale all'hub SENZA scrivere la catena hub.
+  **Scrivania con la guardia (swe 1.25.3, S230):** se la scrittura e' bloccata (`blockWritesOutsideWorkingDirectories` o desk-guard), NON aggirarla: fermati PRIMA del gate di chiusura e consegna al coordinatore il contenuto completo dello yaml; lo scrive l'Hub. Nemmeno da shell, anche se `allow_files` di desk-guard lo consentirebbe: una scrivania non scrive nell'Hub. Il gate si lancia solo dopo che l'owner conferma che l'Hub ha scritto `_status` ("_status fatto"; EMPIRE_OPEN_ITEMS L11.83).
 - **GUARD dominio ESTERNO**: `swe_writes: false` (repo:null: `nexus`/`workdash`) -> rifiuta, rimanda al suo strumento. (`bot-alliance` da S166 e' SteelWolf `swe_writes:true`, catena `BA-S`.)
 - **COERENZA SCRIVANIA↔PROGETTO (S166 · riscritta S189)**: la chiusura deve combaciare con la scrivania corrente (basename radice mount -> `desk_mount`). Scrivania-progetto X + chiudi Y -> **RIFIUTA**. **INVARIANTE (owner directive S189, ADR-027 §4):** ogni progetto SteelWolf possiede la propria scrivania e la propria catena di sessioni. Una scrivania puo' aprire, ciclare e chiudere ESCLUSIVAMENTE sessioni del progetto che rappresenta. **L'Hub NON e' un lanciatore.** L'Hub chiude SOLO `predator`. **Identita' del progetto FAIL-CLOSED**: se non si stabilisce, o due segnali si contraddicono -> STOP, nessuna chiusura e nessuna scrittura cross-project. Deterministico su CLI (hook exit 2), prosa in Cowork (CARD-06B). Vedi `start` §0-ter.5-6.
 - **Bootstrap on-demand** (`bootstrap: on-demand`, es. `ta-*`): se il `session_log` del progetto non esiste ancora, la chiusura lo **crea** (bash-write, LL-063) con la prima entry `S1`. SESSION_LOG mancante = prima sessione, non errore.
@@ -161,6 +164,14 @@ Per `cycle` il gate si esegue **due volte**: una per la closing card (`--kind=cl
 handoff card (`--kind=handoff`), prima di scrivere il briefing della sessione successiva (destinazione e naming: **regola canonica UNICA in skill `start` §5-ter**).
 
 ---
+
+## §0-quinquies — GUARDIA DELLA SCRIVANIA (swe 1.25.3, S230)
+
+Se nella scrivania esiste `.claude/hooks/desk-snapshot.mjs`, prima della card di chiusura il thread lancia
+`node .claude/hooks/desk-snapshot.mjs --check` (comando esatto, nient'altro: desk-guard consente solo questo) e riporta
+l'esito. Uscita 0 = PULITO, si prosegue. Uscita 1 (cambiamenti in scrivanie vicine) o 2 (non verificabile): **STOP**,
+testo completo all'owner; `--session` e `--accept` li lancia solo l'owner. Il file `.swe-card-ok.*` creato da
+verify-card resta fuori dal manifest.
 
 ## §1 — STEP 1: UPDATE DOCUMENTAZIONE OBBLIGATORIA
 
