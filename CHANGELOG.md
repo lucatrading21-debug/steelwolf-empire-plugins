@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.27.3] - swe 1.25.3 - 2026-12-19
+
+> **S230, misure in ST-Observatory S4 (thread in Remote Control):** il thread aveva sia `mcp__visualize__show_widget` sia
+> `mcp__hearthbot__post_widget`, ha usato il primo e l'owner non ha visto la card; con verify-card sul JSON del blocco
+> `swe-model` e `mcp__hearthbot__post_widget` la card e' comparsa. Con la guardia v4.4, `swe:end` non puo' scrivere
+> `hub/_status/<slug>.yaml` (blocco `blockWritesOutsideWorkingDirectories`).
+
+### Fixed
+- Contratto card (start/end/cycle) e SKILL: hearthbot anche in Remote Control; `show_widget` vietato dove c'e' hearthbot;
+  `--model` di verify-card = JSON del blocco `swe-model` estratto in `$env:TEMP`.
+- `end`: nuova §0-quinquies (`desk-snapshot --check` prima della card di chiusura, STOP su uscita 1 o 2); `_status` bloccato:
+  il thread si ferma prima del gate e consegna lo yaml, lo scrive l'Hub (L11.83).
+
 ## [marketplace 1.27.2] - swe 1.25.2 - 2026-12-15
 
 > **S226, misura in ST-Trader S4:** nei thread dei progetti Claude Code `mcp__visualize__show_widget` non mostra la card;
