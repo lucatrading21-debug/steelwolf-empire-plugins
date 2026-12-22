@@ -23,7 +23,7 @@ export const wrongCase = (names) => names.find(x => x !== "status.yaml" && x.toL
 export function statusSource(P) {
   const path = join(P.repoPath, "_session", "status.yaml"), hub = join(dirname(P.indexPath), `${P.slug}.yaml`);
   let st = null, near = null, dir = null;
-  try { dir = statSync(join(P.repoPath, "_session")); } catch (e) { if (e.code !== "ENOENT") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
+  try { lstatSync(join(P.repoPath, "_session")); dir = false; dir = statSync(join(P.repoPath, "_session")); } catch (e) { if (e.code !== "ENOENT" || dir === false) return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
   if (dir && !dir.isDirectory()) return { path, error: `[CLOSE_STATUS_UNREADABLE] ${join(P.repoPath, "_session")}: deve essere una cartella` };
   try { near = wrongCase(readdirSync(join(P.repoPath, "_session"))); } catch (e) { if (e.code !== "ENOENT") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
   if (near) return { path, error: `[CLOSE_STATUS_NAME] _session/${near}: il nome deve essere esattamente status.yaml, tutto minuscolo` };
@@ -134,12 +134,17 @@ function shapeOf(L) {
   if (q) return at(qi, "stringa fra virgolette non chiusa a fine file");
   return null;
 }
+function badChar(st) {
+  const np = st.search(/[^\t\n\r\x20-\x7E\xA0-\u2027\u202A-\uD7FF\uE000-\uFEFE\uFF00-\uFFFD\u{10000}-\u{10FFFF}]/u);
+  return np < 0 ? null : `riga ${st.slice(0, np).split("\n").length}: carattere non ammesso in YAML (codice ${st.codePointAt(np).toString(16).toUpperCase().padStart(4, "0")})`;
+}
+/* null = il file intero ha solo le forme che questo lettore capisce con certezza; altrimenti il motivo. Non dipende da `next`. */
+export const shapeProblem = (st) => /\r(?!\n)/.test(st) ? "a capo solo CR" : /[^\S \r\n]/.test(st) ? "tabulazione o spazio speciale (non separabile o simile)" : badChar(st) || shapeOf(st.split(/\r?\n/));
 export function readNext(st) {   /* prima i caratteri, poi il campo next (messaggi propri), poi la forma del file intero */
   /* caratteri che il reader di PyYAML rifiuta (ReaderError: NUL, controlli, surrogati soli; rilievo Codex giro 6 di S215) e gli
    * a capo YAML 1.1 non standard (U+0085, U+2028, U+2029), che PyYAML tratta come fine riga; U+FEFF dentro il file (il BOM
    * iniziale e' gia' tolto), che per JavaScript e' uno spazio e per PyYAML no */
-  const np = st.search(/[^\t\n\r\x20-\x7E\xA0-\u2027\u202A-\uD7FF\uE000-\uFEFE\uFF00-\uFFFD\u{10000}-\u{10FFFF}]/u);
-  if (np >= 0) return { kind: "invalid", why: `riga ${st.slice(0, np).split("\n").length}: carattere non ammesso in YAML (codice ${st.codePointAt(np).toString(16).toUpperCase().padStart(4, "0")})` };
+  const ko = badChar(st); if (ko) return { kind: "invalid", why: ko };
   const r = readNext0(st);
   if (r.kind !== "ok") return r;
   const sh = shapeOf(st.split(/\r?\n/));
@@ -274,10 +279,10 @@ function checkHome(buf, st, stp, home, top1) {
     if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${m[0]} non e' un carattere valido: scrivi il carattere vero`); }
   /* "cosa ho fatto" arriva all'Hub solo se c'e': done = una voce almeno, in lista a blocco o in linea (v0.4) */
   const L = st.split(/\r?\n/), at = L.flatMap((l, i) => /^done[ \t]*:(?=[ \t]|$)/.test(l) ? [i] : []);
-  const inl = at.length ? L[at[0]].replace(/^done[ \t]*:[ \t]*/, "").replace(/(^|[ ])#.*$/, "").trim() : "";
+  /* si respingono solo le forme vuote note; ogni altra voce passa. Niente interpretazione del testo: sbaglierebbe su "#123" (Codex S233 giro 2) */
+  const inl = at.length ? L[at[0]].replace(/^done[ \t]*:[ \t]*/, "").replace(/(^|[ ]+)#.*$/, "").trim() : "";   /* in una lista in linea "#" e' gia' vietato da shapeOf */
   const sotto = at.length ? L.slice(at[0] + 1) : [], fine = sotto.findIndex(l => /^[^ \t#-]/.test(l)), voci = sotto.slice(0, fine < 0 ? undefined : fine).filter(l => l.trim() && !/^[ ]*#/.test(l));
-  /* una voce conta se, tolti trattino, chiave, commento, escape e null, resta almeno una lettera o una cifra */
-  const piena = (x) => /[\p{L}\p{N}]/u.test(x.replace(/(^|[ ])#.*$/, "").replace(/^[ ]*(?:-[ ]+)*/, "").replace(/^(?!["']).*?:(?=[ ]|$)/, "").replace(/^[ ]*[|>][-+0-9]*[ ]*$/, "").replace(/\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)/g, " ").replace(/^[ ]*(~|null)[ ]*$/i, ""));
+  const piena = (x) => !/^[ ]*(?:-[ ]*)*(?:"[ ]*"|'[ ]*'|~|null)?[ ]*(?:#.*)?$/i.test(x);
   const lista = /^\[.*\]$/.test(inl) ? inl.slice(1, -1).split(",") : inl === "" && voci.length && /^[ ]*-([ ]|$)/.test(voci[0]) ? voci : [];
   if (at.length !== 1 || !lista.some(piena)) bad.push(`[CLOSE_STATUS_DONE] ${stp}: done ${at.length > 1 ? `presente ${at.length} volte` : "assente o vuoto"}: elenca almeno una cosa fatta in questa sessione`);
   for (const k of ["branch", "head"]) if (new RegExp("^" + k + "[ \\t]*:", "m").test(st)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${k} non va nella scheda di casa: lo certifica la ricevuta di chiusura`);

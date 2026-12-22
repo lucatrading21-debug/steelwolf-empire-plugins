@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join, dirname, relative } from "node:path";
 import { loadProjects, resolveProject, receiptRules, todayIn } from "./policy.mjs";
-import { checkStatus, headingDate, isHubRepo, wrongCase, continued, HOME_REL } from "./status-file.mjs";
+import { checkStatus, headingDate, isHubRepo, wrongCase, continued, shapeProblem, HOME_REL } from "./status-file.mjs";
 export const ESITI_REL = "_session/ESITI_NOTE.md";
 export const ESITI_STATI = ["applicata", "superata", "respinta", "in corso"];
 
@@ -139,17 +139,27 @@ export function collect(root, { slug = null, index = null, hubAt = null } = {}) 
           if (old && !old.buf) { d.stato = "COPIA_NON_SCRIVIBILE"; d.problemi.push(`${path} su origin dell'Hub non e' un file normale`); }
           else {
             const cur = old ? old.buf.toString("utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n") : null;
-            /* un campo della scheda dell'Hub vale solo se e' unico, intero e su una riga; altrimenti non si sa cosa legge il roll-up */
-            const campo = (k, val) => { const l = cur === null ? [] : cur.split("\n").filter(x => new RegExp(`^["']?${k}["']?[ \\t]*:`).test(x));
-              const m = l.length === 1 && !continued(cur, k) && l[0].match(new RegExp(`^${k}[ \\t]*:[ \\t]*(["']?)${val}\\1([ \\t]+#.*)?[ \\t]*$`)); return m ? m[2] : null; };
-            const ws = campo("last_session", `${esc}(\\d+)`), was = ws === null ? NaN : Number(ws), hh = campo("head", "([0-9a-f]{7,40})");
-            /* stessa sessione ripubblicata: si sovrascrive solo se e' DIMOSTRATO che il commit gia' nell'Hub e' il nostro o un suo
-             * antenato. head assente o commit sconosciuto al clone (128) = non lo so = non si tocca. */
-            const newer = was === n && !(hh && (rec.head.startsWith(hh) || git(P.repoPath, ["merge-base", "--is-ancestor", hh, rec.head], [1, 128]) !== null));
+            /* Chi viene prima lo dice git, non il testo. Se la scheda dell'Hub e' una nostra copia, deve essere IDENTICA (prima riga esclusa: e' solo l'avviso) a quella che si
+             * rigenera dal commit che dichiara: allora si confrontano i due commit. Toccata a mano = non la si interpreta, si segnala.
+             * Senza la nostra testata e' la vecchia scheda scritta dall'Hub (succede una volta, alla conversione): si legge solo se tutta
+             * in forma certa, e si sostituisce solo se e' di una sessione precedente. */
+            let ko = null; const m = cur !== null && cur !== testo && cur.match(/^# Copia raccolta da (\S+) (\S+): [^\n]*\nbranch: "([^"\n]+)"\nhead: "([0-9a-f]{7})"\n/);
+            const da = m ? m[2] : cur === null ? null : (cur.match(new RegExp(`^last_session[ \\t]*:[ \\t]*(["']?)(${esc}(?:0|[1-9]\\d*))\\1([ \\t]+#.*)?[ \\t]*$`, "m")) || [])[2];
+            if (cur === null || cur === testo) { /* prima consegna, o gia' arrivata */ }
+            else if (m) {
+              const c = git(P.repoPath, ["rev-parse", "--verify", "--quiet", `${m[4]}^{commit}`], [1]), h = c && c.toString().trim(), sua = h && show(P.repoPath, h, HOME_REL);
+              if (!h) ko = ["COMMIT_SCONOSCIUTO", `dichiara il commit ${m[4]}, che questo clone della scrivania non ha (o e' ambiguo): fai git fetch nella scrivania e ripeti; se resta cosi', qualcuno ha cambiato la scheda`];
+              else if (!sua || !sua.buf || hubCopy(sua.buf.toString("utf8"), { project: m[1], session: m[2], branch: m[3], head: h }).replace(/^.*\n/, "") !== cur.replace(/^.*\n/, "")) ko = ["COPIA_MODIFICATA", `non coincide con la scheda del commit ${m[4]}: qualcuno l'ha cambiata`];
+              else if (git(P.repoPath, ["merge-base", "--is-ancestor", h, rec.head], [1]) === null) ko = ["HUB_PIU_AVANTI", `contiene ${m[2]} (${m[4]}), che non precede ${rec.session} (${rec.head.slice(0, 7)})`];
+            } else {
+              const forma = /^# Copia raccolta/m.test(cur) ? "testata della copia rovinata" : shapeProblem(cur);
+              if (forma) ko = ["COPIA_NON_LEGGIBILE", forma];
+              else if (!da || cur.split("\n").filter(x => /^last_session[ \t]*:/.test(x)).length !== 1 || continued(cur, "last_session")) ko = ["COPIA_NON_LEGGIBILE", "last_session assente, doppia o non leggibile"];
+              else if (Number(da.slice(P.prefix.length)) >= n) ko = ["HUB_PIU_AVANTI", `scritta dall'Hub per ${da}, la chiusura da consegnare e' ${rec.session}`];
+            }
             if (cur === testo) d.stato = "AGGIORNATA";
-            else if (cur !== null && Number.isNaN(was)) { d.stato = "COPIA_NON_LEGGIBILE"; d.problemi.push(`${path}: last_session assente, doppia o non leggibile: non so se e' piu' recente: non la sovrascrivo`); }
-            else if (was > n || newer) { d.stato = "HUB_PIU_AVANTI"; d.problemi.push(`l'Hub e' a ${P.prefix}${was}${newer ? ` (${hh || "head assente"}), ordine non dimostrabile` : ""}, l'ultima chiusura scaricata a ${rec.session}: controllare le due schede (se quella dell'Hub e' stata scritta a mano per la stessa sessione, la corregge l'owner nell'Hub)`); }
-            else { d.stato = "DA_CONSEGNARE"; d.copia = { path, testo, da: cur === null ? null : P.prefix + was, messaggio: String(rec.message || "chiusura").split(/\r?\n/)[0].replace(/\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/gi, "($1)") }; }
+            else if (ko) { d.stato = ko[0]; d.problemi.push(`${path} su origin dell'Hub: ${ko[1]}. Non la sovrascrivo: decide l'owner`); }
+            else { d.stato = "DA_CONSEGNARE"; d.copia = { path, testo, da, messaggio: String(rec.message || "chiusura").split(/\r?\n/)[0].replace(/\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/gi, "($1)") }; }
           }
         }
       }

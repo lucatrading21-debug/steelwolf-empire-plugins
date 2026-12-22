@@ -8,8 +8,8 @@
   "hub-untracked-check.mjs": "6bde2ef9b6255b30b7b2b78fb85358178a673fbf3ca17a3b8e1cffe28224404e",
   "policy.mjs": "508da6a91b62b0fbb64139a1f90f9cd5439ef9540042fdfa4864e7409bb31e4b",
   "session-gate.mjs": "10d80acc034ef79cb175e8d9ccc02cfd54c79d781e5dd994f766bc121f3200c2",
-  "status-file.mjs": "e52ac3e70e7c622c8ac48060c20b00bdcc833dcf152e1bc97ecf6f67b1449f47",
-  "sw-raccolta.mjs": "7d7a45d5ea32f902d4f3ad07a2d0b90b63ceddccbc0b9ce99d4c3c4334217d1f",
+  "status-file.mjs": "d849aa117bcfe803a3ce768d1d1744197eaa6d80603fd7390fc6f1d22d3ae559",
+  "sw-raccolta.mjs": "fc8671bb982a49b65c6576ac2570d1f4dfbb62f844cfb034d87e03deb3099f10",
   "swe-next-session.mjs": "d335b6538f47cc41d203a8aa69812a6de4026e60bf0da2dea6fcdc00e7b2888f",
   "swe-publish.ps1": "c921b413f3cf34e96ef75dbd4372c1ba9e4063a36fa0ff975276c81dad240910",
   "tests/fixtures/b_S1_prenotata/S1_OPEN.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -103,9 +103,9 @@
   "tests/fixtures/receipt/r-hold/reg.md": "aa7148d18bc716e3cb1d5bb46b59b5e3cd1a660e516e7dd9e0fc7e00653d7bf2",
   "tests/fixtures/root/fixtures-brief/.keep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/fixtures/root/fixtures-repo/reg.md": "fa9e2796dea9d64600b58a8b447641bd9528c38cd539ad42bfddf52324cc1b39",
-  "tests/publish/run-publish-tests.ps1": "8bdd1c9ac64bd2bb586c3342573a0359a5f57fad09082952dc45d8ab2a3d2745",
+  "tests/publish/run-publish-tests.ps1": "1883cad15f071153e8e790030d00d3c3923497c3343915395e0244a3152edf95",
   "tests/run-tests.mjs": "be83dbbc0384540506831acc5e4ba1877fec758306e296e0f789e4f55d3155c4",
-  "tests/scrivanie-tests.mjs": "985c2108f9c03c80fd699cb34508f170b27def2ad4c0ba22edca9af9c75613d4",
+  "tests/scrivanie-tests.mjs": "78245bfb6889fb4f3d97bb447f0e6a411d6e3b842c2631c211d6eb69ba370281",
   "verify-manifest.mjs": "10131be53628f07bb4f19b17fb53eefbd408b3154348c7c857ecf403c17956ab"
  },
  "version": 2

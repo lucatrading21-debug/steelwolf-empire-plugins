@@ -304,7 +304,7 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $ErrorActionPreference = 'Stop'
   $oo = ($o -join "`n")
   Sw-Check (($c -eq 2) -and ($oo -match 'NOT_PUBLISHED S45') -and ($oo -match 'NON committata')) 'T12b' 'win32: ricevuta coerente ma untracked -> NOT_PUBLISHED "non committata" (F2)' ("exit=" + $c)
-  # T13: suite completa del gate su win32 con --runs: 261 casi, 0 FAIL. SKIP ammessi al massimo 6: i 4 [LIVE] (T1, T2, GP10, GP14),
+  # T13: suite completa del gate su win32 con --runs: 266 casi, 0 FAIL. SKIP ammessi al massimo 6: i 4 [LIVE] (T1, T2, GP10, GP14),
   # HS15 senza permesso di creare collegamenti, RA5 senza PyYAML. Prima pretendeva 60 PASS, fermo alla 1.18.0.
   $runs = Join-Path $T 'gate-runs'
   New-Item -ItemType Directory -Path $runs -Force | Out-Null
@@ -313,7 +313,8 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $c = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
   $res = ($o | Where-Object { $_ -match '^RISULTATO' } | Select-Object -First 1)
-  Sw-Check (($c -eq 0) -and ($res -match '(\d+) PASS / 0 FAIL / (\d+) SKIP su 261') -and ([int]$Matches[2] -le 6)) 'T13' 'suite gate completa su win32 (--runs): 261 casi, 0 FAIL, al massimo 6 SKIP dichiarati' ("exit=" + $c + " " + $res)
+  Sw-Check (($c -eq 0) -and ($res -match '(\d+) PASS / 0 FAIL / (\d+) SKIP su 266') -and ([int]$Matches[2] -le 6)) 'T13' 'suite gate completa su win32 (--runs): 266 casi, 0 FAIL, al massimo 6 SKIP dichiarati' ("exit=" + $c + " " + $res)
+  if (-not $res) { Write-Host 'batteria interrotta, ultime righe:'; $o | Select-Object -Last 15 | ForEach-Object { Write-Host ("  " + $_) } }
   if ($c -ne 0) { $o | Where-Object { $_ -match '^FAIL' -or $_ -match 'MANCANO|VIETATI|ERRORE' } | ForEach-Object { Write-Host $_ } }
 }
 
