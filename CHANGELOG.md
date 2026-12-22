@@ -22,7 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 - 94 prove nuove (`tests/scrivanie-tests.mjs`); le 172 precedenti con esito identico. `run-publish-tests.ps1` v0.5: T14 e T15 (scheda e
   consegna), T8 e T13 riallineate.
 - Revisione Codex 20261222-101657 (FAIL, 6 bloccanti, tutti corretti): campi della scheda di casa su piu' righe, escape Unicode non validi,
-  receipt canonico rovinato, consegna con clone indietro o di un'altra sessione, scheda dell'Hub ambigua. Secondo giro 20261222-113736 (FAIL, 2 bloccanti): quale scheda e' piu' recente ora lo dice git, non il testo.
+  receipt canonico rovinato, consegna con clone indietro o di un'altra sessione, scheda dell'Hub ambigua. Secondo giro 20261222-113736 (FAIL, 2 bloccanti): quale scheda e' piu' recente ora lo dice git, non il testo. Terzo e ultimo giro 20261222-170059 (FAIL, 1 bloccante su una riga di `done`):
+  corretta dopo il giro con GO dell'owner, non rivista da Codex.
 - `swe-publish.ps1`: `-Session` ora rispetta le maiuscole del prefisso (`s45` non passa piu').
 
 ### Fixed

@@ -282,7 +282,7 @@ function checkHome(buf, st, stp, home, top1) {
   /* si respingono solo le forme vuote note; ogni altra voce passa. Niente interpretazione del testo: sbaglierebbe su "#123" (Codex S233 giro 2) */
   const inl = at.length ? L[at[0]].replace(/^done[ \t]*:[ \t]*/, "").replace(/(^|[ ]+)#.*$/, "").trim() : "";   /* in una lista in linea "#" e' gia' vietato da shapeOf */
   const sotto = at.length ? L.slice(at[0] + 1) : [], fine = sotto.findIndex(l => /^[^ \t#-]/.test(l)), voci = sotto.slice(0, fine < 0 ? undefined : fine).filter(l => l.trim() && !/^[ ]*#/.test(l));
-  const piena = (x) => !/^[ ]*(?:-[ ]*)*(?:"[ ]*"|'[ ]*'|~|null)?[ ]*(?:#.*)?$/i.test(x);
+  const piena = (x) => { const v = x.replace(/^[ ]*(?:-(?:[ ]+|$))*/, "").trimEnd(); return v !== "" && !v.startsWith("#") && !/^(?:"[ ]*"|'[ ]*'|~|null|Null|NULL)(?:[ ]+#.*)?$/.test(v); };
   const lista = /^\[.*\]$/.test(inl) ? inl.slice(1, -1).split(",") : inl === "" && voci.length && /^[ ]*-([ ]|$)/.test(voci[0]) ? voci : [];
   if (at.length !== 1 || !lista.some(piena)) bad.push(`[CLOSE_STATUS_DONE] ${stp}: done ${at.length > 1 ? `presente ${at.length} volte` : "assente o vuoto"}: elenca almeno una cosa fatta in questa sessione`);
   for (const k of ["branch", "head"]) if (new RegExp("^" + k + "[ \\t]*:", "m").test(st)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${k} non va nella scheda di casa: lo certifica la ricevuta di chiusura`);
