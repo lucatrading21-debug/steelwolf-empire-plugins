@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { nextSession } from "../swe-next-session.mjs";
 import { resolveBriefings } from "../briefings.mjs";
 import { todayIn, EMPIRE_TZ } from "../policy.mjs";
+import { scrivanieTests, IDS as SCR_IDS } from "./scrivanie-tests.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SESSION_DIR = resolve(HERE, "..");
@@ -301,7 +302,7 @@ else {
   chk(g9b.code === 0 && /CHAIN_WITHOUT_RECEIPTS/.test(g9b.out), "R9b", "hold-migration senza ricevute: receipt risponde (informativo) e non applica la policy di apertura", `      exit=${g9b.code}`);
 }
 
-if (!RUNS) { for (const id of ["G1","G2","G3","G4","G5","O1","O2","O3","O4","O5","R1","R2","R3","R4","R5","R6","R7","R8","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP23","GP24","GP25","GP26","RF1","RF2","RF3","RF4","RF5","RF6","RF7","RF8","RF9","RF10","RF11","RF12","RF13","RF14","RF15","RF16","RF17","RF18","RF19","RF20","RF21","RF22","RF23","CF1","GF1","GF2","GF3","GF4"]) skipped(id, "caso receipt", "--runs=<dir> non indicata"); }
+if (!RUNS) { for (const id of ["G1","G2","G3","G4","G5","O1","O2","O3","O4","O5","R1","R2","R3","R4","R5","R6","R7","R8","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP23","GP24","GP25","GP26","RF1","RF2","RF3","RF4","RF5","RF6","RF7","RF8","RF9","RF10","RF11","RF12","RF13","RF14","RF15","RF16","RF17","RF18","RF19","RF20","RF21","RF22","RF23","CF1","GF1","GF2","GF3","GF4", ...SCR_IDS]) skipped(id, "caso receipt", "--runs=<dir> non indicata"); }
 else {
   const dir = join(resolve(RUNS), "run-" + new Date().toISOString().replace(/[:.]/g, "-"));
   mkdirSync(join(dir, "repo", "_session", "receipts"), { recursive: true });
@@ -648,6 +649,7 @@ else {
       console.log(`  artefatti P10 conservati: ${dL}`);
     }
   }
+  scrivanieTests({ base: resolve(RUNS), chk, skipped, runGate: run, sessionDir: SESSION_DIR });   /* S233, ADR-051 */
   console.log(`  artefatti GATE-01 conservati sotto: ${resolve(RUNS)}/prep-*`);
   console.log(`\n  artefatti conservati: ${dir}`);
 }

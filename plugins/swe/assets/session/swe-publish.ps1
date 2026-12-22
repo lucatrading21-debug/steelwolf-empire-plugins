@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  swe-publish.ps1 v2.0.1 - pubblicazione di sessione per OGNI progetto SteelWolf (D13 Empire-wide, ADR-037): UN comando, owner-side.
+  swe-publish.ps1 v2.1.0 - pubblicazione di sessione per OGNI progetto SteelWolf (D13 Empire-wide, ADR-037): UN comando, owner-side.
 .DESCRIPTION
   Risolve il progetto PER SLUG dall'index dell'Hub (_status/_PROJECTS_INDEX.yaml: repo, branch, session_prefix, swe_writes),
   stagia SOLO i file elencati nel manifest, mostra lo stat, chiede conferma, committa, integra il remoto (fetch + merge:
@@ -16,6 +16,10 @@
 .NOTES
   -Kind work  = pubblicazione intermedia: stessi controlli, NESSUNA ricevuta.
   -Kind close = (default) pubblicazione di chiusura: ricevuta scritta e poi committata+pushata (2 pubblicazioni).
+                Se il repo ha _session/status.yaml (ADR-051) il manifest DEVE elencarla: la raccolta dell'Hub la legge
+                nel commit certificato dalla ricevuta, quindi una scheda rimasta fuori non arriverebbe mai.
+                Dopo la ricevuta la scheda viene CONSEGNATA all'Hub (sw-raccolta.mjs --deliver): un commit su origin
+                dell'Hub, senza toccare la sua cartella. Se la consegna fallisce la chiusura resta valida (exit 0).
   -Root       = radice SteelWolf_Empire; se omessa si risale da $PSScriptRoot finche' esiste l'index (max 8 livelli).
   -Manifest   = path relativo AL REPO del progetto o assoluto; default <repo>\_session\publish\<Session>-<Kind>.files.txt,
                 poi <Session>.files.txt. Nei comandi emessi da swe:end/start e' SEMPRE esplicito (design 7-ter F5).
@@ -33,8 +37,9 @@ param(
   [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
-$SwVersion = 'swe-publish.ps1 2.0.1'
+$SwVersion = 'swe-publish.ps1 2.1.0'
 $script:SwPhase = 'main'
+$Deliver = $false
 $script:SwReceiptPath = ''
 $script:SwCallerDir = (Get-Location).Path   # la shell dell'owner torna qui a ogni uscita (T-JOURNAL S210: Set-Location restava)
 
@@ -45,6 +50,7 @@ function Stop-Publish([string]$why, [int]$code = 2) {
   if ($script:SwPhase -eq 'receipt' -and $script:SwReceiptPath) {
     Write-Host ("SWE-PUBLISH: PARZIALE - la chiusura E' pubblicata (ls-remote = HEAD verificato) ma la ricevuta " + $script:SwReceiptPath + " NON e' stata committata/pushata.") -ForegroundColor Yellow
     Write-Host ("Rimedio: ripeti con -Kind work e un manifest che elenca SOLO la ricevuta. start la segnalera' come 'non committata' finche' non lo fai.") -ForegroundColor Yellow
+    if ($Deliver) { Write-Host ("Poi consegna la scheda all'Hub: " + (Get-SwDeliverCommand)) -ForegroundColor Yellow }
   }
   Restore-SwLocation
   exit $code
@@ -64,12 +70,33 @@ function Get-GitExit {
   $null = & git @args 2>&1 | ForEach-Object { "$_" }
   return $LASTEXITCODE
 }
+function Get-SwDeliverCommand { return ('node "' + (Join-Path $PSScriptRoot 'sw-raccolta.mjs') + '" "--root=' + $Root + '" --deliver --slug=' + $Project) }
+function Send-SwStatus {
+  # Consegna della scheda all'Hub (ADR-051, disegno v0.4). Gira DOPO la ricevuta pubblicata: qualunque cosa succeda qui la
+  # chiusura resta valida, quindi niente Stop-Publish e niente exit. PS 5.1: stderr di node non deve diventare terminante.
+  $ErrorActionPreference = 'Continue'
+  $js = Join-Path $PSScriptRoot 'sw-raccolta.mjs'
+  $code = 2; $out = @()
+  try {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $out = @('node non trovato nel PATH') }
+    elseif (-not (Test-Path -LiteralPath $js)) { $out = @('manca ' + $js) }
+    else { $out = @(& node $js ('--root=' + $Root) '--deliver' ('--slug=' + $Project) 2>&1 | ForEach-Object { "$_" }); $code = $LASTEXITCODE }
+  } catch { $code = 2; $out = @($_.Exception.Message) }
+  Write-Host ""
+  if ($code -eq 0) { Write-Host ("SCHEDA CONSEGNATA ALL'HUB: " + $Project + " " + $Session) -ForegroundColor Green }
+  elseif ($code -eq 10) { Write-Host "Consegna all'Hub non applicabile." }
+  else {
+    Write-Host ("CHIUSURA PUBBLICATA, CONSEGNA IN SOSPESO: la chiusura e' valida, ma la scheda non e' ancora nell'Hub.") -ForegroundColor Yellow
+    Write-Host ("Per ripetere la consegna: " + (Get-SwDeliverCommand)) -ForegroundColor Yellow
+  }
+  $out | ForEach-Object { Write-Host ("  " + $_) }
+}
 function Get-SwIndexPath([string]$dir) { return (Join-Path $dir 'hub\steelwolf-empire-hub\_status\_PROJECTS_INDEX.yaml') }
 
 # 0. Radice SteelWolf_Empire: esplicita (-Root) o risalita da $PSScriptRoot finche' esiste l'index (max 8 livelli)
 if ($Root) {
   if (-not (Test-Path (Get-SwIndexPath $Root))) { Stop-Publish ("-Root '" + $Root + "' non contiene l'index: " + (Get-SwIndexPath $Root)) 3 }
-  $Root = (Resolve-Path $Root).Path
+  $Root = (Resolve-Path $Root).Path.TrimEnd('\')
 } else {
   $probe = $PSScriptRoot
   for ($i = 0; $i -lt 8 -and $probe -and -not $Root; $i++) {
@@ -98,7 +125,7 @@ if (-not $P.branch) { Stop-Publish ("'" + $P.slug + "' senza branch nell'index: 
 $Project = $P.slug
 $Branch  = $P.branch
 $Prefix  = $P.prefix; if (-not $Prefix) { $Prefix = 'S' }
-if ($Session -notmatch ('^' + [regex]::Escape($Prefix) + '\d+$')) { Stop-Publish ("-Session '" + $Session + "' non rispetta il prefisso nativo '" + $Prefix + "' di '" + $Project + "' (es. " + $Prefix + "46)") 3 }
+if ($Session -cnotmatch ('^' + [regex]::Escape($Prefix) + '\d+$')) { Stop-Publish ("-Session '" + $Session + "' non rispetta il prefisso nativo '" + $Prefix + "' di '" + $Project + "' (es. " + $Prefix + "46)") 3 }
 
 # 2. Repo del progetto: deve esistere ed essere la radice di un repository git
 $repo = Join-Path $Root ($P.repo -replace '/', '\')
@@ -139,6 +166,12 @@ foreach ($f in $files) {
   if (-not (Test-Path (Join-Path $repo $f)) -and -not $tracked) { Stop-Publish ("file del manifest inesistente e non tracciato: " + $f) 3 }
 }
 
+# 5-bis. Scheda di stato di casa (ADR-051, S233): se esiste, una chiusura senza la scheda e' una chiusura incompleta
+$StatusRel = '_session/status.yaml'
+if ($Kind -eq 'close' -and (Test-Path -LiteralPath (Join-Path $repo $StatusRel)) -and ($files -cnotcontains $StatusRel)) {
+  Stop-Publish ("la scheda di stato " + $StatusRel + " esiste ma non e' nel manifest: aggiungi la riga '" + $StatusRel + "' e riprova (ADR-051)")
+}
+
 # 6. Stage esplicito e confronto stage = manifest
 foreach ($f in $files) { Invoke-Git add -- $f | Out-Null }
 $staged = @(Invoke-Git diff --cached --name-only | ForEach-Object { "$_" })
@@ -160,6 +193,9 @@ if ($staged.Count -eq 0) {
   Write-Host ("Nessun file nuovo, ma " + $ahead + " commit locali non pubblicati: RIPRESA (solo fetch/merge/push).") -ForegroundColor Yellow
 }
 Write-Host ("Messaggio: " + $Message)
+$HubRepo = (Resolve-Path (Join-Path $Root 'hub\steelwolf-empire-hub')).Path
+$Deliver = ($Kind -eq 'close') -and ($repo.TrimEnd('\') -ine $HubRepo.TrimEnd('\')) -and (Test-Path -LiteralPath (Join-Path $repo $StatusRel))
+if ($Deliver) { Write-Host ("Dopo la ricevuta: consegna di _status/" + $Project + ".yaml anche all'Hub (un commit su origin dell'Hub, la sua cartella non cambia).") -ForegroundColor Cyan }
 
 if ($DryRun) {
   Invoke-Git restore --staged -- . | Out-Null
@@ -225,5 +261,7 @@ $head2 = Publish-SwHead 'ricevuta'
 Write-Host ""
 Write-Host ("PUBBLICATA ANCHE LA RICEVUTA: ls-remote = HEAD = " + $head2 + " (certifica la chiusura " + $head + ")") -ForegroundColor Green
 Write-Host ("La ricevuta viaggia col repo: nessun file untracked da portare nella prossima sessione.")
+$script:SwPhase = 'main'
+if ($Deliver) { Send-SwStatus }
 Restore-SwLocation
 exit 0

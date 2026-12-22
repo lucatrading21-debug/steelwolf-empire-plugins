@@ -122,7 +122,12 @@ conferma D6 + GATE git clean (LL-002/024). L'esperienza resta coerente cross-too
   (registro ora creato, con blocco). Nessuna transizione verso valori piu' permissivi, mai
   automatica. Finche' l'owner non applica e **pubblica** il delta sull'Hub, il progetto conserva la
   policy precedente: la chiusura lo dichiara esplicitamente nella consegna.
-- **Roll-up ADR-029**: sovrascrivi `hub/_status/<slug>.yaml` (one-file-per-desk) -> `empire_rollup.py` -> `EMPIRE_STATE.md`. E' il canale con cui il lavoro di progetto risale all'hub SENZA scrivere la catena hub.
+- **Scheda di stato (ADR-051, swe 1.26.0).** L'interruttore e' il file, non una scelta dell'istanza:
+  - **`<repo>/_session/status.yaml` esiste** -> la scrivania sovrascrive QUELLA e non scrive nulla nell'Hub. Campi obbligatori `project`, `desk`, `last_session`, `date`, `status` (green/yellow/red), `next` (cita la sessione successiva), `done` (almeno una cosa fatta in questa sessione, in parole semplici: e' cio' che l'Hub mostra); facoltativi `pending`, `blockers`, `notes`. Niente `branch` ne' `head` (li certifica la ricevuta), niente `---`, tetto 8 KB. La scheda va nel manifest di chiusura: senza, il publisher si ferma. Dopo la ricevuta il publisher la **consegna all'Hub da solo** (un commit su `origin` dell'Hub che tocca solo quella scheda). Se stampa `CONSEGNA IN SOSPESO` la chiusura e' valida lo stesso: l'owner ripete il comando mostrato, non si rifa' la chiusura. L'istanza non lancia mai `--deliver`.
+  - **non esiste** -> vale la regola precedente, qui sotto (scheda nell'Hub, ADR-029). Non creare il file di propria iniziativa: la conversione e' un lotto a parte, con GO.
+  - **`predator`** (repository = Hub) resta sempre su `_status/predator.yaml`: `_session/status.yaml` nell'Hub e' uno STOP.
+- **Esiti delle note (ADR-051).** Nelle scrivanie convertite, chi riceve una nota ne scrive l'esito a casa propria, in `<repo>/_session/ESITI_NOTE.md`: una riga in fondo, `| data | nota | stato | commit | testo |`, stato fra `applicata`, `superata`, `respinta`, `in corso`; vale l'ultima riga di quella nota. Mai in `SESSION_BRIEFINGS/`: li' il file ferma il gate di apertura. Vale anche per l'Hub. Gli Esito gia' scritti dentro le note restano validi.
+- **Roll-up ADR-029 (scrivanie non convertite)**: sovrascrivi `hub/_status/<slug>.yaml` (one-file-per-desk) -> `empire_rollup.py` -> `EMPIRE_STATE.md`. E' il canale con cui il lavoro di progetto risale all'hub SENZA scrivere la catena hub.
   **Scrivania con la guardia (swe 1.25.3, S230):** se la scrittura e' bloccata (`blockWritesOutsideWorkingDirectories` o desk-guard), NON aggirarla: fermati PRIMA del gate di chiusura e consegna al coordinatore il contenuto completo dello yaml; lo scrive l'Hub. Nemmeno da shell, anche se `allow_files` di desk-guard lo consentirebbe: una scrivania non scrive nell'Hub. Il gate si lancia solo dopo che l'owner conferma che l'Hub ha scritto `_status` ("_status fatto"; EMPIRE_OPEN_ITEMS L11.83).
 - **GUARD dominio ESTERNO**: `swe_writes: false` (repo:null: `nexus`/`workdash`) -> rifiuta, rimanda al suo strumento. (`bot-alliance` da S166 e' SteelWolf `swe_writes:true`, catena `BA-S`.)
 - **COERENZA SCRIVANIA↔PROGETTO (S166 · riscritta S189)**: la chiusura deve combaciare con la scrivania corrente (basename radice mount -> `desk_mount`). Scrivania-progetto X + chiudi Y -> **RIFIUTA**. **INVARIANTE (owner directive S189, ADR-027 §4):** ogni progetto SteelWolf possiede la propria scrivania e la propria catena di sessioni. Una scrivania puo' aprire, ciclare e chiudere ESCLUSIVAMENTE sessioni del progetto che rappresenta. **L'Hub NON e' un lanciatore.** L'Hub chiude SOLO `predator`. **Identita' del progetto FAIL-CLOSED**: se non si stabilisce, o due segnali si contraddicono -> STOP, nessuna chiusura e nessuna scrittura cross-project. Deterministico su CLI (hook exit 2), prosa in Cowork (CARD-06B). Vedi `start` §0-ter.5-6.
@@ -226,11 +231,11 @@ Causa (S206): aggiornare il blocco dipendeva dalla memoria di chi chiude. DOPO e
 - **Read-only** come `check`. Passa solo se il registro appena scritto dimostra la chiusura: fonte = blocco,
   `OCCUPATO = CHIUSA = S<n>`, `PROSSIMO = S<n+1>`, briefing `S<n>_OPEN.md` presente, intestazione `## ... S<n>` nel
   log vivo, nessun blocco strutturale (sospensione inclusa).
-- **`_status/<slug>.yaml` dell'Hub (S214, A1-bis, ADR-029).** Il gate controlla anche il file di stato del progetto
-  accanto all'index: `last_session` = `S<n>` e `date` (YYYY-MM-DD) tra la data dell'intestazione `## <data> ... S<n>` e
+- **Scheda di stato (S214, A1-bis, ADR-029; S233, ADR-051).** Il gate controlla anche la scheda di stato: `<repo>/_session/status.yaml`
+  se esiste (con in piu' `project` = slug, `desk`, `status`, tetto 8 KB), altrimenti `_status/<slug>.yaml` accanto all'index: `last_session` = `S<n>` e `date` (YYYY-MM-DD) tra la data dell'intestazione `## <data> ... S<n>` e
   oggi. Codici: `CLOSE_STATUS_MISSING` (file assente: crealo da `_TEMPLATE.yaml`), `CLOSE_STATUS_STALE`,
   `CLOSE_STATUS_DATE`. **Ordine:** il roll-up (§0-ter, sovrascrivi `_status/<slug>.yaml`) va fatto PRIMA di questo gate,
-  e la sua pubblicazione nell'Hub resta quella di oggi (per `predator` nello stesso manifest; per gli altri progetti
+  e la sua pubblicazione nell'Hub resta quella di oggi (per `predator` e per la scheda di casa nello stesso manifest; per gli altri progetti
   il commit sull'Hub come prima: questa versione NON cambia chi pubblica cosa). Causa: il Journal ha chiuso S54-S56
   con il file fermo a S53.
 - **`exit != 0` = la sessione NON e' dichiarabile chiusa.** Niente manifest, niente pubblicazione, niente

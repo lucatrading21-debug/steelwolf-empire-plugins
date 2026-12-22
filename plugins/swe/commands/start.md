@@ -139,6 +139,10 @@ in `skills/start/SKILL.md`. Riferimento completo body: vedi SKILL.md.
    - Dopo la conferma della card e prima di `--mode=commit`: se mancano `<repo>/_session/receipts/` o `_session/publish/`,
      creale con i README canonici (skill `start` §0-ter.4-quater), nel primo commit della sessione.
 
+0-ter. **Raccolta dalle scrivanie** (SOLO hub/predator, sola lettura, ADR-051 — skill `start` §5-bis.2):
+   `node <assets>/session/sw-raccolta.mjs --root=<radice> --check`. Alimenta la card. Una scheda `DA_CONSEGNARE` =
+   consegna in sospeso: dopo il GO la ripete l'owner con `--deliver` al posto di `--check`.
+
 1. **Pull-first protocol 11 repo** (LL-Empire-023 binding) — CMD da Luke Windows. Sequenza completa in `hub/SESSION_PROTOCOL.md` §2.2.
 
 2. **CLAUDE.md hierarchy** Anthropic 2026:

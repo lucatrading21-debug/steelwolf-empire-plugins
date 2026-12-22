@@ -1,15 +1,17 @@
 {
- "count": 103,
+ "count": 106,
  "files": {
   "README-publish.md": "47d569c1cc505e6adbe6a1e45be21dcaaf76ef98670d8ada299f1d231271c2c6",
   "README-receipts.md": "8edc23b08abf756dd09c8aab6110f7eb500713753d2a407f6c5df8a94c3c3652",
   "briefings.mjs": "69c8a1c6bafffe31200a564b9dc59d59856a00a051579cfa12f4d7fc7a2acdd5",
   "census.mjs": "d3a3f90168550e6cfb7721ffca708679dd5735cfd6d1a6df2adfe4f93412d140",
   "hub-untracked-check.mjs": "6bde2ef9b6255b30b7b2b78fb85358178a673fbf3ca17a3b8e1cffe28224404e",
-  "policy.mjs": "3eeeb9229d26f4a8ffcba81849eff3e8c2f3685cd62cb0fc4cb65fa71418a53e",
-  "session-gate.mjs": "9b55cae3f6c4455a871be71796869b3310dc7b542be165cd5cf6572c6cfaaf75",
+  "policy.mjs": "508da6a91b62b0fbb64139a1f90f9cd5439ef9540042fdfa4864e7409bb31e4b",
+  "session-gate.mjs": "94dd2d5db39233ba905f1e23d75d117044514a07f2b079ad5a1530d1bdc77269",
+  "status-file.mjs": "6875b55be577ec5127914fc8926c69e70c50f9d80bc5cf50193a38c358b7babd",
+  "sw-raccolta.mjs": "339eda5d7e6502c6b83d8cb6aa83912806c458ea78595eae4785265dbfff6d10",
   "swe-next-session.mjs": "d335b6538f47cc41d203a8aa69812a6de4026e60bf0da2dea6fcdc00e7b2888f",
-  "swe-publish.ps1": "e49640bf1db2ea2f813c49dfbc60ab525266c9785666b9b30fd72066e5d28d6d",
+  "swe-publish.ps1": "caf6f5e725610883f7415e07c1224bfb82f12790f72c7fa09e37b1ab467a0e51",
   "tests/fixtures/b_S1_prenotata/S1_OPEN.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/fixtures/b_S46_prenotata/S46_OPEN.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/fixtures/b_discorde/S48_OPEN.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -101,8 +103,9 @@
   "tests/fixtures/receipt/r-hold/reg.md": "aa7148d18bc716e3cb1d5bb46b59b5e3cd1a660e516e7dd9e0fc7e00653d7bf2",
   "tests/fixtures/root/fixtures-brief/.keep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/fixtures/root/fixtures-repo/reg.md": "fa9e2796dea9d64600b58a8b447641bd9528c38cd539ad42bfddf52324cc1b39",
-  "tests/publish/run-publish-tests.ps1": "ef3161b5c07dfa64f4268177f251c8b1ad78f99a4730da1f768fb2103af72be0",
-  "tests/run-tests.mjs": "2cf9fda5a39c9752d32d6153146feff4b8594261038fa131f60b634657c95a39",
+  "tests/publish/run-publish-tests.ps1": "a462c84e956a6d83f8ec86e8ea789d4538f9289f17da0f27a3e9280d2baccbb6",
+  "tests/run-tests.mjs": "be83dbbc0384540506831acc5e4ba1877fec758306e296e0f789e4f55d3155c4",
+  "tests/scrivanie-tests.mjs": "21e00ae553332093d709ffc389742911bb895cca9027b6588bf89c0c65564eb0",
   "verify-manifest.mjs": "10131be53628f07bb4f19b17fb53eefbd408b3154348c7c857ecf403c17956ab"
  },
  "version": 2
