@@ -170,12 +170,19 @@ handoff card (`--kind=handoff`), prima di scrivere il briefing della sessione su
 
 ---
 
-## §0-quinquies — GUARDIA DELLA SCRIVANIA (swe 1.25.3, S230)
+## §0-quinquies — GUARDIA DELLA SCRIVANIA (swe 1.25.3, S230; dalla 1.26.1 avvisa, non ferma: S233)
 
 Se nella scrivania esiste `.claude/hooks/desk-snapshot.mjs`, prima della card di chiusura il thread lancia
 `node .claude/hooks/desk-snapshot.mjs --check` (comando esatto, nient'altro: desk-guard consente solo questo) e riporta
-l'esito. Uscita 0 = PULITO, si prosegue. Uscita 1 (cambiamenti in scrivanie vicine) o 2 (non verificabile): **STOP**,
-testo completo all'owner; `--session` e `--accept` li lancia solo l'owner. Il file `.swe-card-ok.*` creato da
+l'esito. L'owner puo' lavorare nell'Hub e in altre scrivanie mentre questa e' aperta o si chiude: un repository vicino cambiato
+non e' di per se' un errore. Quindi:
+- **Uscita 0** = PULITO, si prosegue.
+- **Uscita 1** (repository vicini cambiati) o **2** (non verificabile): **AVVISO, la chiusura prosegue.** Il campo `DIRTY` della card
+  riporta "Guardia: " con l'esito e le voci `CAMBIATO` / `NON MISURATO` (oltre 5: le prime 5 e il numero totale); lo stesso testo va nella entry D6.
+- **Unico STOP:** una voce `CAMBIATO` corrisponde a qualcosa che QUESTO thread ha scritto o lanciato (file, comando, script). Allora
+  non e' lavoro dell'owner: il thread si ferma e dice quale comando l'ha prodotta.
+La frase "la chiusura si ferma" stampata da desk-snapshot 0.2.3 e' superata da questa regola. `--session` e `--accept` li lancia solo
+l'owner e non servono per chiudere. Il file `.swe-card-ok.*` creato da
 verify-card resta fuori dal manifest.
 
 ## §1 — STEP 1: UPDATE DOCUMENTAZIONE OBBLIGATORIA

@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.28.1] - swe 1.26.1 - 2026-12-22
+
+> **S233 (Hub), richiesta dell'owner:** il lavoro dell'owner nell'Hub o in un'altra scrivania poteva fermare la chiusura di una scrivania con la guardia.
+
+### Changed
+- `end` §0-quinquies e comando `end`: `desk-snapshot --check` con uscita 1 o 2 e' un avviso riportato nella card e nel registro, la chiusura
+  prosegue. STOP solo se la voce cambiata l'ha prodotta il thread stesso. Solo testi: script, gate, publisher e guardia (`desk-guard`) invariati.
+
 ## [marketplace 1.28.0] - swe 1.26.0 - 2026-12-22
 
 > **S233, L11.89, ADR-051 (Hub):** per chiudere, una scrivania con la guardia aveva bisogno di una sessione Hub aperta e di due

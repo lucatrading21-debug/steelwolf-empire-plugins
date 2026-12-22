@@ -116,7 +116,7 @@ in `skills/end/SKILL.md`. Riferimento completo body: vedi SKILL.md.
 
 ## Sequenza obbligatoria
 
-0-pre. **Guardia della scrivania:** prima della card di chiusura esegui la §0-quinquies della skill `end` (`desk-snapshot --check` se la scrivania ha la guardia; STOP su uscita 1 o 2).
+0-pre. **Guardia della scrivania:** prima della card di chiusura esegui la §0-quinquies della skill `end` (`desk-snapshot --check` se la scrivania ha la guardia; uscita 1 o 2 = avviso nella card, la chiusura prosegue; STOP solo se il cambiamento l'ha prodotto questo thread).
 
 0. **Step 0 — Chiusura interattiva** (simmetrica all'apertura `/swe:start`, dominio SteelWolf N4):
    - Raccogli i dati della entry D6 con un colpo solo, PRIMA di scrivere i file:
