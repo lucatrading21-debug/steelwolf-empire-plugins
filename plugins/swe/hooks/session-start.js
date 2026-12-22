@@ -44,7 +44,7 @@ function extractModel(file) {
 function renderHtml(modelJson, scopeProject, scopeSession) {
   const R = path.join(__dirname, "..", "assets", "card", "render-card.mjs");
   if (!fs.existsSync(R)) return { error: "renderer non trovato: " + R };
-  const args = [R, "--scope-kind=opening", "--scope-project=" + scopeProject];
+  const args = [R, "--scope-kind=opening", "--scope-project=" + scopeProject, "--complete"];
   if (scopeSession) args.push("--scope-session=" + scopeSession);
   try {
     const out = cp.execFileSync(process.execPath, args, { input: modelJson, encoding: "utf8", timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
@@ -52,8 +52,14 @@ function renderHtml(modelJson, scopeProject, scopeSession) {
     return { html: out };
   } catch (e) {
     const msg = (e && e.stderr ? String(e.stderr).trim() : (e && e.message) || String(e));
+    /* S233: il modello preparato dalla chiusura non ha i dati di oggi. Non e' un errore: la card la costruisce l'istanza (L2). */
+    if (e && e.status === 4) return { incomplete: msg };
     return { error: msg };
   }
+}
+/* una card vecchia lasciata su disco verrebbe scambiata per quella di oggi */
+function voidCard() {
+  try { const p = path.join(process.cwd(), ".swe-open-card.html"); if (fs.existsSync(p)) fs.writeFileSync(p, "<p>Card non generata: il modello preparato non ha ancora i dati misurati oggi. La costruisce swe:start.</p>\n", "utf8"); } catch (_) {}
 }
 function writeCard(html) {
   try { const p = path.join(process.cwd(), ".swe-open-card.html"); fs.writeFileSync(p, html, "utf8"); return p; }
@@ -61,7 +67,7 @@ function writeCard(html) {
 }
 
 /* ---- pipeline: identita' fail-closed, rendering degradabile ---- */
-let project = "NON RISOLTO", modelFile = "none", modelOk = false, cardPath = null, stop = null, binding = "n/d", signal = "n/d";
+let project = "NON RISOLTO", modelFile = "none", modelOk = false, cardPath = null, stop = null, binding = "n/d", signal = "n/d", incomplete = null;
 try {
   const dirs = searchDirs();
   let empireRoot = null;
@@ -95,7 +101,8 @@ try {
               binding += declared ? " + model.project=" + declared : " (model.project assente: binding implicito da path+prefisso)";
               const sess = mm.obj && mm.obj.scalars ? mm.obj.scalars.SESSION : null;
               const r = renderHtml(mm.json, desk.slug, sess);
-              if (r.error) { stop = "renderer: " + r.error; modelOk = false; }
+              if (r.incomplete) { incomplete = r.incomplete; }
+              else if (r.error) { stop = "renderer: " + r.error; modelOk = false; }
               else { cardPath = writeCard(r.html); }
             }
           }
@@ -105,6 +112,8 @@ try {
   }
 } catch (e) { stop = "errore nel resolver: " + (e && e.message ? e.message : e); }
 
+if (!cardPath && project !== "NON RISOLTO") voidCard();
+
 const PROBE = "=== SWE RUNTIME STATUS S189 (CARD-08) ===\n" +
   "project: " + project + "\n" +
   "desk_signal: " + signal + "\n" +
@@ -112,6 +121,7 @@ const PROBE = "=== SWE RUNTIME STATUS S189 (CARD-08) ===\n" +
   "model_file: " + modelFile + "\n" +
   "model_ok: " + modelOk + "\n" +
   "card_ready: " + (cardPath ? cardPath : "no") + "\n" +
+  (incomplete ? "card_incomplete: " + incomplete.replace(/\s*\n\s*/g, " | ") + "\n" : "") +
   (stop ? "stop_reason: " + stop + "\n" : "") +
   "=== END STATUS ===";
 
@@ -120,12 +130,14 @@ if (cardPath) {
   STEP2 = `STEP 2 - CARD GIA PRONTA (NON disegnare):
 - L hook ha GIA generato la opening card in: ${cardPath}
 - Nel tuo mount Cowork e' il file .swe-open-card.html dentro la cartella outputs.
+- PRIMA verify-card.mjs con --repo=<repository> e --model = JSON del blocco swe-model: exit diverso da 0 = card NON valida oggi, passa al livello L2.
 - Leggi quel file e passa il suo contenuto ESATTO a show_widget. NON costruire, NON improvvisare, NON usare AskUserQuestion/elicitation.
 - Conferma stato in testo (PC . pull . priorita) SOTTO la card. In CLI: descrivi la card a parole.`;
 } else if (project !== "NON RISOLTO" && !stop) {
   STEP2 = `STEP 2 - APERTURA INTERATTIVA (renderer istanza, livello L2 dichiarato):
 - Il progetto e' risolto: ${project}. Costruisci il modello JSON (shape render-card.README) SOLO con
-  briefing/checklist/roadmap DI QUESTO progetto, poi esegui assets/card/render-card.mjs -> HTML -> show_widget.
+  briefing/checklist/roadmap DI QUESTO progetto, poi esegui assets/card/render-card.mjs --stamp -> verify-card.mjs --repo=<repository> -> show_widget.
+- Il modello preparato nel briefing e' una base: i valori misurabili (ora, ramo, commit, parita', pull) si misurano ADESSO.
 - VIETATO AskUserQuestion / elicitation / card disegnate a mano. Dichiara il livello (L2).`;
 } else {
   STEP2 = `STEP 2 - STOP: identita' o briefing NON risolti (CARD-08, fail-closed).

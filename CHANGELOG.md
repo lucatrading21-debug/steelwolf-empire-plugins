@@ -7,6 +7,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.28.2] - swe 1.26.2 - 2026-12-22
+
+> **S233 (Hub), richiesta dell'owner:** la card di apertura di ST-Trader S6 aveva l'ora in GMT e parita', ultimo commit, LL e Tipo vuoti, e il
+> controllo la dava per buona: confrontava solo card e modello.
+
+### Added
+- `card-complete.mjs` e `render-card.mjs --complete`: la card si rifiuta se un campo mostrato e' vuoto o segnaposto, se l'ora non e' quella
+  italiana, se conteggi, percentuale o scelte accese non tornano. `verify-card.mjs` lo applica sempre (exit 9).
+- `verify-card.mjs --repo=<cartella>`: ramo, hash, data e messaggio dell'ultimo commit devono coincidere con git.
+- `render-card.mjs --stamp`: l'ora la scrive il programma, in ora italiana. `DONE_COUNT` e `COMMIT_COUNT` si calcolano da soli.
+- `render-card.mjs --out=<file>`: card in UTF-8 anche da PowerShell 5.1. Un modello con BOM si legge.
+- Revisione `sw-code-reviewer`: PASS con correzioni (3 bloccanti, 5 minori), tutte applicate.
+- 61 prove in `assets/card/tests/card-tests.mjs`.
+
+### Changed
+- `end` §0-quater: il gate viene PRIMA di mostrare la card (era dopo). PC non certo: si chiede prima della card.
+- Hook di apertura: niente card automatica se il modello preparato non ha i dati di oggi; una card vecchia su disco viene svuotata.
+
+### Fixed
+- Etichetta "dedotto" mostrata accanto a una scelta non accesa; "handoff SS7" nella card di chiusura (il modello ora porta `S7` intero).
+
 ## [marketplace 1.28.1] - swe 1.26.1 - 2026-12-22
 
 > **S233 (Hub), richiesta dell'owner:** il lavoro dell'owner nell'Hub o in un'altra scrivania poteva fermare la chiusura di una scrivania con la guardia.

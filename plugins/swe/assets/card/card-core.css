@@ -15,6 +15,7 @@
   .pill.sel .chk{opacity:1; width:auto; margin-left:0;}
   .ded{font-size:10px; color:var(--text-muted); margin-left:4px;}
   .pill.sel .ded{color:var(--text-accent);}
+  .pill:not(.sel) .ded{display:none;}
   .qglo{font-size:11.5px; color:var(--text-muted); line-height:1.55; margin-bottom:8px;}
   .qglo b{color:var(--text-secondary); font-weight:500;}
   .cklist>summary{font-size:13px; font-weight:500; color:var(--text-primary); cursor:pointer; list-style:none;}
