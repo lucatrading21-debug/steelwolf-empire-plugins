@@ -65,8 +65,8 @@ Non si clona e non si riempie a mano nulla: la struttura non e' un input, e' di 
 
 **Procedura (renderer deterministico, S167 Passo 6 — come l'apertura):**
 1. **Costruisci il modello JSON** di chiusura (`kind:"closing"` + `scalars` coi campi §0-ter: SESSION · DATE_TIME · BRANCH_HEAD · LAST_COMMIT_* · OBIETTIVO · SCOPERTO · BLOCCO · DIRTY · NEW_LL · NEXT_STEP · CK_*; array `done[]` `{title,plain,used,fixed}`; array `commits[]` `{hash,type,msg}`; `checklist[]` a milestone; `sessionLogPreview`; pill `pc`/`tipo`/`backup`/`snap`/`dash`). Shape completo in `${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.README.md`.
-2. **Esegui il renderer coi flag di scope (CARD-05)**: `node ${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> --scope-kind=closing --scope-project=<slug> --scope-session=S<n>` → HTML deterministico (template+CSS+classi FISSI → CARD FREEZE garantito meccanicamente, non "a memoria").
-3. **`show_widget`** con quell'HTML. **NON** clonare/riempire il template a mano (vecchia procedura S165 → soggetta a card povere/improvvisate/dimenticate).
+2. **Esegui il renderer coi flag di scope (CARD-05)**: `node ${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> --stamp --scope-kind=closing --scope-project=<slug> --scope-session=S<n> --out=<card.html>` → HTML deterministico (template+CSS+classi FISSI → CARD FREEZE garantito meccanicamente, non "a memoria").
+3. **Gate `verify-card.mjs`** (§0-quater): solo con exit 0, **`show_widget`** con quell'HTML. **NON** clonare/riempire il template a mano (vecchia procedura S165 → soggetta a card povere/improvvisate/dimenticate).
 
 **STEP OBBLIGATORIO — NON SALTABILE (gate anti-dimenticanza, S167):** rendi la Enriched Visual View **PRIMA** di qualsiasi recap testuale di chiusura. Se non hai ancora eseguito renderer→`show_widget`, **NON procedere** al testo né a §1. In Cowork la card è il PRIMO output della chiusura; il fallback testo vale SOLO su Code CLI/Chat (no `show_widget`).
 
@@ -76,8 +76,8 @@ Non si clona e non si riempie a mano nulla: la struttura non e' un input, e' di 
 - **Flag checklist**: icone outline `ti-square-check` (verde=fatto) / `ti-square` (da fare). MAI `-filled`. Voci spuntate NELLA sessione: classe `.new`.
 - **TRACCIABILITÀ (binding S165)**: ogni voce **Cosa fatto** e i toggle/campi portano 3 livelli — (1) **termine tecnico**, (2) **in parole povere** (senza gergo), (3) **provenienza**: cosa ho usato (skill / ricerca / fonte web con **LINK REALE**, mai inventato — LL-Empire-011; se nessuna fonte esterna → "asset interno, nessuna fonte esterna") + **problemi trovati e risolti** (+rif LL/commit). Toggle e campi D6 hanno la glossa in parole povere; ogni voce `Cosa fatto` è un `.dit` con `<details>` a 3 sezioni.
 - **EVR (ADR-045, L9.32 S220)**: per ogni lavoro di classe C2/C3 chiuso nella sessione, una voce di `done[]` con `title` = `EVR <lavoro>: <GO|GO CON CONDIZIONI|NO-GO>` e `plain` = `punteggio minimo D<n> <voto>/10 · criticita' aperte <n> (id OPEN_ITEMS) · scheda <percorso EVR nel repo>`. Lavoro C2/C3 chiuso senza EVR: la voce si scrive lo stesso con `title` `EVR <lavoro>: NO-GO (EVR mancante)` e `plain` = `EVR non compilato · debito <id OPEN_ITEMS> · sessione bersaglio S<n>`. Solo contenuto del modello: struttura della card invariata (CARD FREEZE). Standard: Hub `standards/EMPIRE_VERIFICATION_REPORT.md`.
-- **Timestamp OBBLIGATORI (con ORA)**: `{{DATE_TIME}}` = data+ora chiusura `YYYY-MM-DD · HH:MM TZ` (leggi l'ora reale via shell `date`). Ultimo commit in 3 campi separati (`git log -1 --date=format:"%Y-%m-%d %H:%M" --format="%h|%ad|%s"`).
-- **Degradazione**: nessun commit ancora → `—`; checklist assente → nascondi la tendina; nessuna LL nuova → "nessuna". Nessun errore per dato mancante.
+- **Timestamp OBBLIGATORI (con ORA)**: `{{DATE_TIME}}` = data+ora chiusura `YYYY-MM-DD · HH:MM TZ` (la scrive `render-card.mjs --stamp`, sempre in ora italiana: mai a mano). Ultimo commit in 3 campi separati (`git log -1 --date=format:"%Y-%m-%d %H:%M" --format="%h|%ad|%s"`).
+- **Dati mancanti (swe 1.26.2)**: nessun commit in sessione → `commits: []`; repository senza commit → "nessuno"; progetto senza checklist → `"checklistAssente": "<motivo>"`; nessuna LL nuova → "nessuna". `NEXT_SESSION` = designatore intero (`S7`). Ogni altro campo vuoto o segnaposto fa rifiutare la card.
 - **LINGUA: ITALIANO SEMPRE**.
 - **Sezioni obbligatorie**: header (SW + N sessione + "chiusura") · meta (data+ora chiusura, branch/HEAD, **Handoff S###→S###**, **Parità PC**, ultimo commit `hash·data ora·msg`, **Durata · File toccati**) · LL richiamate · PC + Tipo + Backup V6 + **Memory snapshot (ADR-005)** + **Aggiorna EMPIRE_DASHBOARD** (pill pre-accese) · Riferimenti rapidi · **Sintesi D6** (Obiettivo · Scoperto/candidati-LL · Blocco attivo) · **Cosa fatto** (voci + hash) · **Commit generati** (hash·tipo·msg, push delegato Luke) · **Checklist aggiornata** drill-down per milestone (voci `.new` per le spunte di sessione, barra %) · **DIRTY** (D7) · **Nuove LL** · **Anteprima entry SESSION_LOG (D6)** (pre WYSIWYG del testo che verrà scritto, approva prima) · **GATE git clean** (LL-024) · **Prossimo passo / handoff S(n+1)** · Note di chiusura · +Nuova voce Checklist · +Nuova voce Roadmap · Cross-cutting · Conferma.
 - **Conferma** (`sendPrompt`): PC · Tipo · Backup V6 · Memory snapshot · Dashboard (+ Note / Nuova checklist / Nuova roadmap se compilate). Alla ricezione, dopo conferma Luke, procedi a §1 (scrittura file) e §2-§6.
@@ -152,16 +152,16 @@ Sequenza obbligatoria:
    Senza, il gate rifiuta: il progetto non compare nell'HTML, quindi una card non dichiarata non e'
    attribuibile e il confronto col ri-render non se ne accorgerebbe (misurato S189).
 2. Rendi la card **con i flag di scope** (CARD-05, obbligatori):
-   `node ${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> --scope-kind=closing --scope-project=<slug> --scope-session=S<n> > <card.html>`
-3. Mostra la card con `show_widget`.
-4. **Esegui il gate e incolla l'esito:**
-   `node ${CLAUDE_PLUGIN_ROOT}/assets/card/verify-card.mjs --project=<slug> --session=S<n> --kind=closing --model=<model.json> --card=<card.html>`
+   `node ${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> --stamp --scope-kind=closing --scope-project=<slug> --scope-session=S<n> --out=<card.html>`
+3. **Esegui il gate e incolla l'esito**, PRIMA di mostrare la card:
+   `node ${CLAUDE_PLUGIN_ROOT}/assets/card/verify-card.mjs --project=<slug> --session=S<n> --kind=closing --model=<model.json> --card=<card.html> --repo=<cartella del repository>`
+4. Solo con exit 0 mostra la card con `show_widget`.
 
-Il verificatore controlla: scope presente e coerente · sessione del modello == sessione chiusa ·
+Il verificatore controlla: card **completa** (1.26.2: nessun campo vuoto o segnaposto, ora italiana, ramo e commit uguali a git) · scope presente e coerente · sessione del modello == sessione chiusa ·
 progetto dichiarato == progetto chiuso · il renderer **accetta** il modello con quello scope ·
 il ri-render coincide **byte per byte** con la card su disco · la card contiene la sessione.
 
-- **exit 0** -> scrive il token `.swe-close-ok.<project>.<session>` accanto alla card. Si procede.
+- **exit 0** -> scrive il token `.swe-card-ok.<kind>.<project>.<session>` accanto alla card. Si procede.
 - **exit != 0** -> **STOP**. Si corregge il **modello** e si rirende. **Mai** l'HTML gia' reso: e' il
   difetto misurato in S188 (card renderizzata e poi modificata a mano prima della visualizzazione).
 

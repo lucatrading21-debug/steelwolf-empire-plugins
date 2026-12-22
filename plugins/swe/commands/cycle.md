@@ -28,11 +28,12 @@ Prima di produrre qualunque output visuale di apertura, chiusura o handoff:
    Riempi i campi coi dati reali del progetto risolto. Provenienza reale, mai
    inventata (LL-Empire-011).
 
-3. **Esegui il renderer CON I FLAG DI SCOPE** (obbligatori da CARD-05: senza, esce 3):
-   `node <percorso>/render-card.mjs <model.json> --scope-kind=<opening|handoff|closing> --scope-project=<slug> --scope-session=S<n> > <card.html>`
+3. **Esegui il renderer CON I FLAG DI SCOPE** (obbligatori da CARD-05: senza, esce 3). `--stamp` scrive nel modello l'ora italiana: l'ora non si scrive mai a mano:
+   `node <percorso>/render-card.mjs <model.json> --stamp --scope-kind=<opening|handoff|closing> --scope-project=<slug> --scope-session=S<n> --out=<card.html>`
 
 4. **Passa il gate CARD-04, fail-closed** — esegui e incolla l'esito:
-   `node <percorso>/verify-card.mjs --kind=<k> --project=<slug> --session=S<n> --model=<model.json> --card=<card.html>`
+   `node <percorso>/verify-card.mjs --kind=<k> --project=<slug> --session=S<n> --model=<model.json> --card=<card.html> --repo=<cartella del repository>`
+   Dalla 1.26.2 rifiuta anche una card **incompleta** (exit 9): campi vuoti, segnaposto, ora diversa da quella italiana, commit o ramo diversi da git. Si misurano i valori elencati e si rirende.
    `exit != 0` → **STOP**: nessuna card, nessuna scrittura. Si corregge il **MODELLO** e si rirende, mai l'HTML.
 
 5. **Mostra esclusivamente quell'HTML** con `show_widget`, senza modificarlo.
@@ -62,9 +63,10 @@ Misurato funzionante in S187 e di nuovo in S192: RC=0, zero placeholder residui.
 
 **Due vie legittime, una vietata.**
 
-- *Livello 1* — l'hook ha già reso la card (`card_ready: <path>`): leggi quel file e
+- *Livello 1* — l'hook ha già reso la card (`card_ready: <path>`; dalla 1.26.2 solo se il modello è già completo, altrimenti
+  `card_ready: no` e vale il livello 2): leggi quel file e
   mostralo. Non ricostruire nulla.
-- *Livello 2* — nessun modello `swe-model` disponibile: **costruisci tu il modello** ed
+- *Livello 2* — nessun modello `swe-model` disponibile, o modello preparato non ancora completo (caso normale): **costruisci tu il modello** ed
   esegui il renderer. Pienamente legittimo. L'assenza del modello è un degrado del
   percorso, non una violazione del contratto.
 - *Livello 3* — card composta a mano: **VIETATO**. È la violazione.

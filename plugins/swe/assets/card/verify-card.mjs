@@ -13,6 +13,8 @@
  *   4. il RENDERER accetta quel modello con i flag di scope CARD-05 (se rifiuta, falliamo con lui)
  *   5. il ri-render coincide BYTE PER BYTE con l'artefatto -> la card viene DAVVERO da quel
  *      modello e da questo renderer, non da un HTML scritto a mano o ritoccato dopo il render
+ *   5-bis. la card e' COMPLETA (S233): nessun campo vuoto, segnaposto o ora diversa da quella italiana (card-complete.mjs);
+ *      con --repo=<cartella>: ramo e ultimo commit coincidono con git
  *   6. non banalita' SEMANTICA: la card contiene la sessione dichiarata. Non si usa la
  *      lunghezza: in S189 un modello vuoto produceva 15.544 B e superava `len>200`.
  *
@@ -72,7 +74,7 @@ if (!existsSync(RENDERER)) fail(3, "renderer non trovato: " + RENDERER, kind);
 
 let modelTxt, model;
 try { modelTxt = readFileSync(modelPath, "utf8"); } catch (e) { fail(3, "modello illeggibile: " + e.message, kind); }
-try { model = JSON.parse(modelTxt); } catch (e) { fail(3, "modello non e' JSON valido: " + e.message, kind); }
+try { model = JSON.parse(modelTxt.replace(/^\uFEFF/, "")); } catch (e) { fail(3, "modello non e' JSON valido: " + e.message, kind); }
 
 /* Il modello deve dichiarare il proprio progetto: il ri-render da solo NON lo distingue, perche'
  * il progetto non compare nell'HTML — un modello che non si dichiara produce lo stesso output
@@ -103,27 +105,53 @@ if (String(sc.SESSION || "").trim().toLowerCase() !== String(session).trim().toL
 let fresh;
 try {
   fresh = execFileSync(process.execPath,
-    [RENDERER, modelPath, "--scope-kind=" + kind, "--scope-project=" + project, "--scope-session=" + session],
+    [RENDERER, modelPath, "--scope-kind=" + kind, "--scope-project=" + project, "--scope-session=" + session, "--complete"],
     { encoding: "utf8", timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
 } catch (e) {
   const why = e && e.stderr ? String(e.stderr).trim() : (e && e.message) || String(e);
+  if (e && e.status === 4) fail(9, why + "\n  Misura i valori, correggi il MODELLO e rirendi. Una card incompleta non si mostra all'owner.", kind);
   fail(5, "il renderer RIFIUTA questo modello con lo scope dichiarato:\n  " + why, kind);
 }
 let card;
 try { card = readFileSync(cardPath, "utf8"); } catch (e) { fail(3, "card illeggibile: " + e.message, kind); }
+if (card !== fresh && card.includes("\u0000"))
+  fail(6, "la card su disco e' in UTF-16: `>` di PowerShell 5.1. Rendi con --out=<card.html>.", kind);
 if (card !== fresh)
   fail(6, "la card su disco NON coincide col ri-render del modello (" + card.length + " B vs " + fresh.length + " B).\n" +
           "  Si modifica il MODELLO e si rirende: mai l'HTML gia' reso.", kind);
 if (card.indexOf(String(sc.SESSION)) === -1)
   fail(7, "la card non contiene nemmeno la sessione `" + sc.SESSION + "`: e' vuota o non pertinente.", kind);
 
+/* 5-bis: i valori di git si leggono da git, non dal modello */
+const repo = arg("repo");
+let repoNote = "", title = "VERIFY-CARD: PASS (artefatto) — git NON confrontato: manca --repo=<cartella del repository>\n";
+if (repo) {
+  let gitErr = "";
+  const git = (...a) => { try { return execFileSync("git", ["--no-optional-locks", "-C", repo, ...a], { encoding: "utf8", timeout: 15000, stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch (e) { gitErr = String((e && e.stderr) || (e && e.message) || e).trim(); return null; } };
+  if (git("rev-parse", "--git-dir") === null) fail(9, "--repo=" + repo + ": git non risponde.\n  " + gitErr, kind);
+  const branch = git("symbolic-ref", "--short", "-q", "HEAD"), head = git("rev-parse", "--verify", "-q", "HEAD"), bad = [];
+  const h = String(sc.LAST_COMMIT_HASH || "").trim(), bh = String(sc.BRANCH_HEAD || "");
+  if (head === null) { if (!/^nessun/i.test(h)) bad.push("LAST_COMMIT_HASH: " + h + " ma il repository non ha commit (scrivi \"nessuno\")"); }
+  else {
+    if (!head.startsWith(h) || h.length < 7) bad.push("LAST_COMMIT_HASH: " + h + " ma l'ultimo commit e' " + head.slice(0, 7));
+    const ad = git("log", "-1", "--date=format:%Y-%m-%d %H:%M", "--format=%ad"), d = String(sc.LAST_COMMIT_DATE || "").replace("T", " ").slice(0, 16);
+    if (ad && d !== ad) bad.push("LAST_COMMIT_DATE: " + d + " ma git dice " + ad);
+    const as = git("log", "-1", "--format=%s"), lm = String(sc.LAST_COMMIT_MSG || "").trim().replace(/(…|\.\.\.)$/, "").trim();
+    if (as && !as.includes(lm)) bad.push("LAST_COMMIT_MSG: \"" + lm + "\" ma git dice \"" + as + "\" (si puo' accorciare, non riscrivere)");
+    if (!bh.includes(head.slice(0, 7))) bad.push("BRANCH_HEAD: \"" + bh + "\" non contiene " + head.slice(0, 7));
+  }
+  if (branch && !bh.includes(branch)) bad.push("BRANCH_HEAD: \"" + bh + "\" non contiene il ramo " + branch);
+  if (bad.length) fail(9, "la card non coincide con git:\n" + bad.map(b => "  - " + b).join("\n") + "\n  Correggi il MODELLO e rirendi.", kind);
+  title = "VERIFY-CARD: PASS (artefatto)\n"; repoNote = "  repo:    ramo e ultimo commit coincidono con git\n";
+}
+
 const token = join(dirname(cardPath), ".swe-card-ok." + kind + "." + project + "." + session);
 try { writeFileSync(token, new Date().toISOString() + "\n" + kind + "\n" + cardPath + "\n", "utf8"); }
 catch (e) { fail(8, "impossibile scrivere il token di PASS: " + e.message, kind); }
 
-process.stdout.write("VERIFY-CARD: PASS (artefatto)\n" +
+process.stdout.write(title +
   "  project: " + project + "\n  session: " + session + "\n  kind:    " + kind + "\n" +
   "  card:    " + cardPath + " (" + card.length + " B, identica al ri-render)\n" +
-  "  token:   " + token + "\n" + legacyNote +
+  "  token:   " + token + "\n" + repoNote + legacyNote +
   "  NOTA:    questo PASS riguarda l'ARTEFATTO. Non prova show_widget, ne' l'ordine dell'output,\n" +
   "           ne' la conferma dell'owner: quelli restano criteri di acceptance LIVE.\n");

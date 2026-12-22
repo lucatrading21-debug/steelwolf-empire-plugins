@@ -14,13 +14,17 @@
  *
  * Uso:  node render-card.mjs <model.json> --scope-kind=<k> --scope-project=<slug> [--scope-session=S<n>]
  *       (oppure modello su stdin)  ->  HTML completo su stdout.
+ *       --stamp     scrive nel modello l'ora italiana di adesso, poi rende (S233: mai l'ora scritta a mano)
+ *       --out=<f>   scrive la card nel file in UTF-8 invece che su stdout: `>` di PowerShell 5.1 scriverebbe UTF-16
+ *       --complete  rifiuta con exit 4 una card con campi vuoti, segnaposto o ora sbagliata (card-complete.mjs)
  *
  * CARD-05 (S189) invariato: lo scope e' obbligatorio, il renderer rifiuta con exit 3.
  * Copyright (c) 2026 Luke SteelWolf - All Rights Reserved. */
 "use strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { problems, stamp } from "./card-complete.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL  = join(HERE, "card-shell.html");
@@ -195,7 +199,7 @@ function prioritiesHandoff(m){
 
 /* Validate present checklist fields before considering missing measurements.
  * Keep valid scalar spellings unchanged for byte-identical historical output. */
-function checklistSections(sections, sc){
+function checklistSections(sections, sc, why){
   const fields = ["CK_DONE", "CK_TOTAL", "PROGRESS_PCT"];
   const has = k => Object.prototype.hasOwnProperty.call(sc, k);
   const values = {};
@@ -222,10 +226,12 @@ function checklistSections(sections, sc){
      (sections.match(bar)||[]).length !== 1)
     die("checklist: struttura summary/bar non riconosciuta");
   return sections.replace(summary,
-    '<summary><i class="ti ti-list-check"></i> Avanzamento non misurato</summary>')
+    '<summary><i class="ti ti-list-check"></i> Avanzamento non misurato'+(why?': '+esc(why):'')+'</summary>')
     .replace(bar, "");
 }
 
+/* campi che la card mostra e che il modello ha lasciato vuoti: li raccoglie il renderer, che e' l'unico a saperlo */
+const empty = new Set(), literal = new Set();
 function render(model){
   const kind = model.kind || "opening";
   const spec = KIND_SPEC[kind];
@@ -249,6 +255,12 @@ function render(model){
   else sc.PRIORITIES = priorities(model);
   if(Array.isArray(model.done)) sc.DONE_ITEMS = doneItems(model.done);
   if(Array.isArray(model.commits)) sc.COMMITS = commitsBlock(model.commits);
+  /* i conteggi si contano, non si scrivono a mano */
+  if(Array.isArray(model.done) && sc.DONE_COUNT==null) sc.DONE_COUNT = String(model.done.length);
+  if(Array.isArray(model.commits)){
+    if(sc.COMMIT_COUNT==null) sc.COMMIT_COUNT = String(model.commits.length);
+    if(!model.commits.length) sc.COMMITS = "nessun commit in questa sessione";
+  }
   if(model.sessionLogPreview!=null) sc.SESSION_LOG_PREVIEW = esc(model.sessionLogPreview);
 
   sc.SHELL_SUBTITLE    = spec.subtitle;
@@ -257,7 +269,7 @@ function render(model){
   sc.SHELL_META_CHIPS  = parts.chips || "";
   sc.SHELL_INTRO       = parts.intro || "";
   sc.SHELL_CONTROLS    = stripComments(parts.controls || "");
-  sc.SHELL_SECTIONS    = checklistSections(stripComments(parts.sections || ""), sc);
+  sc.SHELL_SECTIONS    = checklistSections(stripComments(parts.sections || ""), sc, model.checklistAssente);
   sc.SHELL_REFERENCES  = spec.references ? blocks.references : "";
   sc.SHELL_INPUTS      = spec.inputs     ? blocks.inputs     : "";
   sc.SHELL_ACTION      = spec.action     ? blocks.action     : "";
@@ -274,8 +286,9 @@ function render(model){
     if(!String(sc[k]||"").trim()) html = html.replace(new RegExp("^\\{\\{"+k+"\\}\\}\\n","m"), "");
   }
   /* due passate: gli slot della shell contengono a loro volta {{PLACEHOLDER}} del modello */
-  for(let i=0;i<2;i++) html = html.replace(/\{\{([A-Z_0-9]+)\}\}/g,(mt,k)=> (k in sc)? String(sc[k]) : mt);
-  html = html.replace(/\{\{([A-Z_0-9]+)\}\}/g,"");
+  const fill = (mt,k)=>{ if(!(k in sc)) return mt; if(!String(sc[k]??"").trim() && !/_SEL$|^SHELL_|^ECOSYSTEM_BLOCK$/.test(k)) empty.add(k); return String(sc[k]); };
+  for(let i=0;i<2;i++) html = html.replace(/\{\{([A-Z_0-9]+)\}\}/g, fill);
+  html = html.replace(/\{\{([A-Z_0-9]+)\}\}/g,(mt,k)=>{ (String(sc[k]??"").trim() ? literal : empty).add(k); return ""; });
   /* uno slot assente non deve lasciare una riga fantasma: la shell resta identica
    * a se stessa che il blocco ci sia o no. */
   html = html.replace(/\n{3,}/g,"\n\n").replace(/\s+$/,"");
@@ -337,7 +350,21 @@ try {
   const arg = process.argv.slice(2).find(a => !a.startsWith("--"));
   input = arg ? readFileSync(arg,"utf8") : readFileSync(0,"utf8");
 } catch(e){ process.stderr.write("modello mancante: "+e.message+"\n"); process.exit(1); }
-let model; try { model = JSON.parse(input); } catch(e){ process.stderr.write("JSON modello non valido: "+e.message+"\n"); process.exit(1); }
-const scope = assertScope(model, process.argv.slice(2));
+let model; try { model = JSON.parse(input.replace(/^\uFEFF/,"")); } catch(e){ process.stderr.write("JSON modello non valido: "+e.message+"\n"); process.exit(1); }
+const flags = process.argv.slice(2);
+if(flags.includes("--stamp")){
+  const file = flags.find(a => !a.startsWith("--"));
+  if(!file){ process.stderr.write("--stamp richiede il file del modello, non stdin\n"); process.exit(1); }
+  if(!model.scalars || typeof model.scalars !== "object") die("schema minimo assente: il modello non ha un oggetto `scalars`.");
+  model.scalars.DATE_TIME = stamp();
+  writeFileSync(file, JSON.stringify(model,null,1)+"\n","utf8");
+}
+const scope = assertScope(model, flags);
 model.kind = scope.kind;   /* lo scope validato vince sul campo del modello */
-process.stdout.write(render(model));
+const out = render(model);
+if(flags.includes("--complete")){
+  const bad = problems(model, scope.kind, [...empty], new Date(), [...literal]);
+  if(bad.length){ process.stderr.write("CARD INCOMPLETA ("+bad.length+"):\n"+bad.map(b=>"  - "+b).join("\n")+"\n"); process.exit(4); }
+}
+const outFile = (flags.find(a => a.startsWith("--out="))||"").slice(6);
+if(outFile) writeFileSync(outFile, out, "utf8"); else process.stdout.write(out);

@@ -28,11 +28,12 @@ STEP 0 — prima di QUALSIASI output visibile e di QUALSIASI scrittura:
   1. Costruisci il modello JSON con lo SCOPE dentro:
      "scope": {"kind":"opening|handoff|closing","project":"<slug>","session":"S<n>"}
   2. Rendi CON I FLAG DI SCOPE (obbligatori da CARD-05, senza escono con 3):
-     node \${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> \\
-          --scope-kind=<k> --scope-project=<slug> --scope-session=S<n> > <card.html>
+     node \${CLAUDE_PLUGIN_ROOT}/assets/card/render-card.mjs <model.json> --stamp \\
+          --scope-kind=<k> --scope-project=<slug> --scope-session=S<n> --out=<card.html>
   3. GATE CARD-04, fail-closed — esegui e incolla l'esito:
      node \${CLAUDE_PLUGIN_ROOT}/assets/card/verify-card.mjs \\
-          --kind=<k> --project=<slug> --session=S<n> --model=<model.json> --card=<card.html>
+          --kind=<k> --project=<slug> --session=S<n> --model=<model.json> --card=<card.html> --repo=<cartella del repository>
+     Rifiuta anche campi vuoti, segnaposto, ora non italiana, commit diverso da git.
      exit != 0  ->  STOP: nessuna card, nessuna scrittura. Si corregge il MODELLO e si rirende,
      mai l'HTML gia' reso.
   4. show_widget con quell'HTML, invariato. E' il PRIMO output visibile in Cowork.

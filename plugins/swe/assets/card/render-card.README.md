@@ -33,14 +33,19 @@ azione/conferma, footer, ne' una sola regola di stile. Le uniche differenze amme
 
 ## Uso
 
-    node render-card.mjs <model.json> --scope-kind=opening|handoff|closing \
+    node render-card.mjs <model.json> --stamp --scope-kind=opening|handoff|closing \
          --scope-project=<slug> [--scope-session=S<n>]        # -> HTML su stdout
     node verify-card.mjs --kind=<k> --project=<slug> --session=S<n> \
-         --model=<model.json> --card=<card.html>              # gate, exit != 0 = STOP
+         --model=<model.json> --card=<card.html> --repo=<cartella>   # gate, exit != 0 = STOP
 
 Lo scope e' **obbligatorio** (CARD-05, S189): senza, il renderer esce 3. Un modello `{}` non
 produce piu' una card. Misurato in S189: `{}` generava 15.544 B di HTML valido con rc=0 e zero
 placeholder residui, e il controllo a valle (`niente {{` + `len>200`) lo superava.
+
+`--stamp` scrive nel modello l'ora italiana di adesso. `--out=<card.html>` scrive la card in UTF-8 (`>` di PowerShell 5.1 darebbe UTF-16). `--complete` (usato da `verify-card.mjs` e dall'hook) esce 4 se la card e'
+incompleta: regole in `card-complete.mjs`, prove in `tests/card-tests.mjs` (S233, swe 1.26.2). Campi che la card mostra e che il
+modello lascia vuoti, segnaposto, ora distante oltre 30 minuti, conteggi e percentuali che non tornano. `DONE_COUNT` e `COMMIT_COUNT`
+si calcolano da soli. Senza checklist: `"checklistAssente": "<motivo>"`. `ECO_SUMMARY` sta in testa al modello, non in `scalars`.
 
 ## Modello JSON (shape)
 
@@ -53,12 +58,13 @@ placeholder residui, e il controllo a valle (`niente {{` + `len>200`) lo superav
   "backup"|"snap"|"dash": "Sì" | "No",       // closing
   "scalars": { "SESSION","DATE_TIME","PROJECT_LABEL","PC","TIPO","BRANCH_HEAD","CONTINUITY",
                "PC_PARITY","LAST_COMMIT_HASH","LAST_COMMIT_DATE","LAST_COMMIT_MSG","LL_LIST",
-               "ECO_SUMMARY","CK_DONE","CK_TOTAL","PROGRESS_PCT","NEXT_STEP","CROSS_CUTTING","DIRTY",
+               "CK_DONE","CK_TOTAL","PROGRESS_PCT","NEXT_STEP","CROSS_CUTTING","DIRTY",
                "OBIETTIVO","SCOPERTO","BLOCCO","DURATION","FILES_TOUCHED",      // closing
                "NEXT_SESSION","PULL_NEXT","DONE_SUMMARY","WT_CLEAN","CARRYOVER","START_CMD","SNAPSHOT_PATH" },
+  "ECO_SUMMARY": "...",                      // opening Hub: in testa al modello, non in scalars
   "ecosystem": [ {"name","state","badgeClass":"ew|ep|en","dotClass":"dlow|dmed|dhigh","meta","date"} ],
   "checklist": [ {"code","title","count","open","doneAll","items":[{"done","text","new"}]} ],
-  "priorities":[ {"workflow","badge","title","fai","tipo","risk","stima","stato","moscow","on",
+  "priorities":[ {"workflow","badge","title","fai","tipo","risk":"low|med|high","stima","stato","moscow","on",
                   "details":{"plain","piano","prima","dopo","serve","dati","analisi","skill","rischi","dod","consiglio"}} ],
   "done":    [ {"title","plain","used","fixed"} ],   // closing
   "commits": [ {"hash","type","msg"} ]               // closing
