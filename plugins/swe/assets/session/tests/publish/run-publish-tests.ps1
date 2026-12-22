@@ -230,7 +230,7 @@ $rp14 = Join-Path $F14.repo '_session\receipts\p-test_S45_CLOSE.json'
 $ok14 = $false
 if (Test-Path $rp14) { $rec14 = Get-Content $rp14 -Raw | ConvertFrom-Json; $ok14 = (@(Sw-Git $F14.repo @('ls-tree', '--name-only', $rec14.head, '--', '_session/status.yaml')) -contains '_session/status.yaml') }
 # qui l'Hub finto e' nell'index ma non e' un repository git: la chiusura deve restare valida e la consegna in sospeso
-Sw-Check (($r.code -eq 0) -and $ok14 -and ($r.out -match 'PUBBLICATA ANCHE LA RICEVUTA') -and ($r.out -match 'CONSEGNA IN SOSPESO') -and ($r.out -notmatch 'PARZIALE') -and ($r.out -match '--deliver --slug=p-test') -and ($r.out -match 'nessun repository git')) 'T14b' 'Hub irraggiungibile: chiusura valida (exit 0), scheda nel commit certificato, consegna in sospeso col comando per ripeterla' ("exit=" + $r.code)
+Sw-Check (($r.code -eq 0) -and $ok14 -and ($r.out -match 'PUBBLICATA ANCHE LA RICEVUTA') -and ($r.out -match 'CONSEGNA IN SOSPESO') -and ($r.out -notmatch 'PARZIALE') -and ($r.out -match '--deliver --slug=p-test --session=S45 --head=[0-9a-f]{40}') -and ($r.out -match 'nessun repository git')) 'T14b' 'Hub irraggiungibile: chiusura valida (exit 0), scheda nel commit certificato, consegna in sospeso col comando per ripeterla' ("exit=" + $r.code)
 if ($r.code -ne 0) { Write-Host $r.out }
 
 # T15: Hub = clone vero con lavoro a meta'. La consegna arriva su origin e la cartella dell'Hub non cambia.
@@ -304,7 +304,7 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $ErrorActionPreference = 'Stop'
   $oo = ($o -join "`n")
   Sw-Check (($c -eq 2) -and ($oo -match 'NOT_PUBLISHED S45') -and ($oo -match 'NON committata')) 'T12b' 'win32: ricevuta coerente ma untracked -> NOT_PUBLISHED "non committata" (F2)' ("exit=" + $c)
-  # T13: suite completa del gate su win32 con --runs: 246 casi, 0 FAIL. SKIP ammessi al massimo 6: i 4 [LIVE] (T1, T2, GP10, GP14),
+  # T13: suite completa del gate su win32 con --runs: 261 casi, 0 FAIL. SKIP ammessi al massimo 6: i 4 [LIVE] (T1, T2, GP10, GP14),
   # HS15 senza permesso di creare collegamenti, RA5 senza PyYAML. Prima pretendeva 60 PASS, fermo alla 1.18.0.
   $runs = Join-Path $T 'gate-runs'
   New-Item -ItemType Directory -Path $runs -Force | Out-Null
@@ -313,7 +313,7 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $c = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
   $res = ($o | Where-Object { $_ -match '^RISULTATO' } | Select-Object -First 1)
-  Sw-Check (($c -eq 0) -and ($res -match '(\d+) PASS / 0 FAIL / (\d+) SKIP su 246') -and ([int]$Matches[2] -le 6)) 'T13' 'suite gate completa su win32 (--runs): 246 casi, 0 FAIL, al massimo 6 SKIP dichiarati' ("exit=" + $c + " " + $res)
+  Sw-Check (($c -eq 0) -and ($res -match '(\d+) PASS / 0 FAIL / (\d+) SKIP su 261') -and ([int]$Matches[2] -le 6)) 'T13' 'suite gate completa su win32 (--runs): 261 casi, 0 FAIL, al massimo 6 SKIP dichiarati' ("exit=" + $c + " " + $res)
   if ($c -ne 0) { $o | Where-Object { $_ -match '^FAIL' -or $_ -match 'MANCANO|VIETATI|ERRORE' } | ForEach-Object { Write-Host $_ } }
 }
 

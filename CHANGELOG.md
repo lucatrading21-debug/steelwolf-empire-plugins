@@ -19,8 +19,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 - `sw-raccolta.mjs`: `--check` (sola lettura) e `--deliver`; legge la scheda nel commit certificato dalla ricevuta su `origin`. La
   consegna costruisce il commit con un indice git temporaneo sopra `origin` dell'Hub: cartella, stage e HEAD non cambiano, mai force.
 - `swe-publish.ps1`: con `-Kind close`, se la scheda di casa esiste deve essere nel manifest; dopo la ricevuta la consegna all'Hub. Consegna fallita = chiusura valida (exit 0) e comando per ripeterla.
-- 74 prove nuove (`tests/scrivanie-tests.mjs`); le 172 precedenti con esito identico. `run-publish-tests.ps1` v0.5: T14 e T15 (scheda e
+- 89 prove nuove (`tests/scrivanie-tests.mjs`); le 172 precedenti con esito identico. `run-publish-tests.ps1` v0.5: T14 e T15 (scheda e
   consegna), T8 e T13 riallineate.
+- Revisione Codex 20261222-101657 (FAIL, 6 bloccanti, tutti corretti): campi della scheda di casa su piu' righe, escape Unicode non validi,
+  receipt canonico rovinato, consegna con clone indietro o di un'altra sessione, scheda dell'Hub ambigua.
 - `swe-publish.ps1`: `-Session` ora rispetta le maiuscole del prefisso (`s45` non passa piu').
 
 ### Fixed

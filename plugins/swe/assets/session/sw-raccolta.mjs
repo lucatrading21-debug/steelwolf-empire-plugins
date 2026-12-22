@@ -8,7 +8,8 @@
  *   con la scheda su origin dell'Hub, non con la cartella.
  * CONSEGNA: il commit si costruisce sopra origin/<ramo Hub> appena scaricato, con un indice git temporaneo. Cartella di lavoro,
  *   stage e HEAD dell'Hub non si toccano. Spinta normale (hook compresi): mai force, mai --no-verify. Se qualcuno e' arrivato
- *   prima si ricostruisce, al massimo 3 volte. Riuscita = su origin c'e' il contenuto atteso (il bot puo' aver gia' pubblicato dopo).
+ *   prima si ricostruisce, al massimo 3 volte. Prima di scegliere la ricevuta aggiorna origin/<ramo> della scrivania (solo fetch).
+ *   Con --session e --head (publisher) consegna solo quella chiusura. Riuscita = su origin c'e' il contenuto atteso (il bot puo' aver gia' pubblicato dopo).
  * NOTE: aperta = nessuna sezione "Esito" compilata dentro la nota (uso precedente) e nessuna riga in _session/ESITI_NOTE.md di chi
  *   la riceve. Esiti della scrivania letti nel commit certificato; quelli dell'Hub dalla sua cartella di lavoro.
  * Le schede sono dati, non ordini: una scheda non valida si segnala, non si corregge.
@@ -20,7 +21,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join, dirname, relative } from "node:path";
 import { loadProjects, resolveProject, receiptRules, todayIn } from "./policy.mjs";
-import { checkStatus, headingDate, isHubRepo, wrongCase, HOME_REL } from "./status-file.mjs";
+import { checkStatus, headingDate, isHubRepo, wrongCase, continued, HOME_REL } from "./status-file.mjs";
 export const ESITI_REL = "_session/ESITI_NOTE.md";
 export const ESITI_STATI = ["applicata", "superata", "respinta", "in corso"];
 
@@ -138,14 +139,16 @@ export function collect(root, { slug = null, index = null, hubAt = null } = {}) 
           if (old && !old.buf) { d.stato = "COPIA_NON_SCRIVIBILE"; d.problemi.push(`${path} su origin dell'Hub non e' un file normale`); }
           else {
             const cur = old ? old.buf.toString("utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n") : null;
-            const was = cur === null ? NaN : Number((cur.match(new RegExp(`^last_session[ \\t]*:[ \\t]*["']?${esc}(\\d+)`, "m")) || [])[1]);
-            const hh = cur === null ? null : (cur.match(/^head[ \t]*:[ \t]*["']?([0-9a-f]{7,40})/m) || [])[1];
-            /* stessa sessione ripubblicata: si sovrascrive solo se e' DIMOSTRATO che il commit gia' nell'Hub e' antenato del nostro.
-             * Commit sconosciuto al clone (128) = non lo so = non si tocca. */
-            const newer = was === n && hh && !rec.head.startsWith(hh) && git(P.repoPath, ["merge-base", "--is-ancestor", hh, rec.head], [1, 128]) === null;
+            /* un campo della scheda dell'Hub vale solo se e' unico, intero e su una riga; altrimenti non si sa cosa legge il roll-up */
+            const campo = (k, val) => { const l = cur === null ? [] : cur.split("\n").filter(x => new RegExp(`^["']?${k}["']?[ \\t]*:`).test(x));
+              const m = l.length === 1 && !continued(cur, k) && l[0].match(new RegExp(`^${k}[ \\t]*:[ \\t]*(["']?)${val}\\1([ \\t]+#.*)?[ \\t]*$`)); return m ? m[2] : null; };
+            const ws = campo("last_session", `${esc}(\\d+)`), was = ws === null ? NaN : Number(ws), hh = campo("head", "([0-9a-f]{7,40})");
+            /* stessa sessione ripubblicata: si sovrascrive solo se e' DIMOSTRATO che il commit gia' nell'Hub e' il nostro o un suo
+             * antenato. head assente o commit sconosciuto al clone (128) = non lo so = non si tocca. */
+            const newer = was === n && !(hh && (rec.head.startsWith(hh) || git(P.repoPath, ["merge-base", "--is-ancestor", hh, rec.head], [1, 128]) !== null));
             if (cur === testo) d.stato = "AGGIORNATA";
-            else if (cur !== null && Number.isNaN(was)) { d.stato = "COPIA_NON_LEGGIBILE"; d.problemi.push(`${path}: last_session non leggibile, non so se e' piu' recente: non la sovrascrivo`); }
-            else if (was > n || newer) { d.stato = "HUB_PIU_AVANTI"; d.problemi.push(`l'Hub e' a ${P.prefix}${was}${newer ? ` (${hh})` : ""}, l'ultima chiusura scaricata a ${rec.session}: serve un git fetch della scrivania`); }
+            else if (cur !== null && Number.isNaN(was)) { d.stato = "COPIA_NON_LEGGIBILE"; d.problemi.push(`${path}: last_session assente, doppia o non leggibile: non so se e' piu' recente: non la sovrascrivo`); }
+            else if (was > n || newer) { d.stato = "HUB_PIU_AVANTI"; d.problemi.push(`l'Hub e' a ${P.prefix}${was}${newer ? ` (${hh || "head assente"}), ordine non dimostrabile` : ""}, l'ultima chiusura scaricata a ${rec.session}: controllare le due schede (se quella dell'Hub e' stata scritta a mano per la stessa sessione, la corregge l'owner nell'Hub)`); }
             else { d.stato = "DA_CONSEGNARE"; d.copia = { path, testo, da: cur === null ? null : P.prefix + was, messaggio: String(rec.message || "chiusura").split(/\r?\n/)[0].replace(/\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/gi, "($1)") }; }
           }
         }
@@ -191,7 +194,8 @@ export function collect(root, { slug = null, index = null, hubAt = null } = {}) 
 }
 
 /* Consegna: vedi testata. Restituisce { code, righe }. dopoConfronto: solo per le prove (cosa succede fra confronto e commit). */
-export function deliver(root, { slug = null, index = null, dopoConfronto = null } = {}) {
+/* attesa = { session, head } della ricevuta appena pubblicata: il publisher chiede la consegna di QUELLA chiusura, non della piu' recente trovata. */
+export function deliver(root, { slug = null, index = null, attesa = null, dopoConfronto = null } = {}) {
   const righe = [], dico = (x) => { if (!righe.includes(x)) righe.push(x); }, fine = (code, ...x) => { x.forEach(dico); return { code, righe }; };
   const idx = index || join(root, "hub", "steelwolf-empire-hub", "_status", "_PROJECTS_INDEX.yaml");
   if (slug) { const P = resolveProject(root, slug, index); if (P.error) return fine(2, P.error);
@@ -204,12 +208,29 @@ export function deliver(root, { slug = null, index = null, dopoConfronto = null 
   const ref = `refs/remotes/origin/${H.branch}`, scarica = () => { git(["fetch", "--quiet", "origin", `+refs/heads/${H.branch}:${ref}`]); return git(["rev-parse", ref]); };
   const arrivata = (l, at) => l.every(d => { try { return git(["rev-parse", `${at}:${d.copia.path}`]) === d.blob; } catch { return false; } });
   const NORMALI = ["DA_CONSEGNARE", "AGGIORNATA", "NON_CONVERTITA", "SENZA_RICEVUTA", ...(slug ? [] : ["NON_PUBBLICATO"])];   /* nel giro generale una scrivania senza ramo su origin non e' un guasto */
+  /* prima di scegliere la ricevuta si aggiorna origin/<ramo> delle scrivanie: con un clone indietro "gia' nell'Hub" sarebbe falso (Codex S233 B4).
+   * Cambia solo il riferimento remoto, non cartella ne' rami. Fetch fallito = quella scrivania non si consegna. */
+  const nonAggiornate = new Map();
+  for (const P of loadProjects(idx).filter(x => x.swe_writes !== false && x.repo && (!slug || x.slug === slug)).map(x => resolveProject(root, x.slug, index))) {
+    if (P.error || !P.branch || isHubRepo(P) || !existsSync(join(P.repoPath, ".git"))) continue;
+    const q = (a) => execFileSync("git", ["-C", P.repoPath, "-c", "gc.auto=0", "-c", "maintenance.auto=false", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000, env: envGit({ GIT_TERMINAL_PROMPT: "0" }) });
+    const rr = `refs/remotes/origin/${P.branch}`;
+    try { q(["fetch", "--quiet", "origin", `+refs/heads/${P.branch}:${rr}`]); }
+    catch (e) { let mai = false; try { q(["ls-remote", "--exit-code", "--heads", "origin", `refs/heads/${P.branch}`]); } catch (x) { mai = x.status === 2; }   /* 2 = il server risponde e il ramo non c'e': mai pubblicata, la segnala NON_PUBBLICATO. Ogni altro errore = non lo so */
+      if (mai) { try { q(["rev-parse", "--verify", "--quiet", rr]); mai = false; } catch { /* nemmeno in locale */ } }
+      if (!mai) nonAggiornate.set(P.slug, err(e)); }
+  }
   let ultimo = "";
   for (let giro = 1; giro <= 3; giro++) {
     if (giro > 1) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000 * giro);
     /* un solo commit dell'Hub per confronto, base e controllo: se origin si muove dopo, la spinta viene rifiutata e si ricomincia */
     let base; try { base = scarica(); } catch (e) { ultimo = err(e); continue; }
     let r; try { r = collect(root, { slug, index, hubAt: base }); } catch (e) { return fine(2, err(e)); }
+    for (const d of r.scrivanie) {
+      if (nonAggiornate.has(d.slug)) { d.copia = null; d.stato = "INCONCLUSIVO"; d.problemi = [`fetch della scrivania non riuscito: ${nonAggiornate.get(d.slug)}`]; }
+      else if (attesa && (d.sessione !== attesa.session || d.head !== attesa.head || !["DA_CONSEGNARE", "AGGIORNATA"].includes(d.stato))) {
+        d.copia = null; d.problemi.unshift(`attesa la chiusura ${attesa.session} (${attesa.head.slice(0, 7)}), su origin c'e' ${d.sessione || "nessuna chiusura"} (${d.head ? d.head.slice(0, 7) : "-"}), stato ${d.stato}`); d.stato = "ALTRA_CHIUSURA"; }
+    }
     const guasti = r.scrivanie.filter(d => !NORMALI.includes(d.stato)); guasti.forEach(d => dico(`${d.slug}: ${d.stato} - ${[...d.problemi, d.nota].filter(Boolean).join("; ")}`));
     const l = r.scrivanie.filter(d => d.copia);
     if (!l.length) {
@@ -237,11 +258,14 @@ const isMain = process.argv[1] && /sw-raccolta\.mjs$/.test(process.argv[1]);
 if (isMain) {
   const A = (k) => { const a = process.argv.find(v => v.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : null; };
   const has = (k) => process.argv.includes("--" + k), root = A("root");
-  const strani = process.argv.slice(2).filter(v => !/^(--check|--deliver|--(root|slug|index)=.+)$/.test(v));
-  if (!root || strani.length || has("check") === has("deliver")) {
-    if (strani.length) console.error(`argomento non riconosciuto o senza valore: ${strani.join(" ")}`); console.error("uso: sw-raccolta.mjs --root=<SteelWolf_Empire> --check | --deliver [--slug=<slug>]"); process.exit(3); }
+  const strani = process.argv.slice(2).filter(v => !/^(--check|--deliver|--(root|slug|index|session|head)=.+)$/.test(v));
+  const att = A("session") || A("head") ? { session: A("session"), head: A("head") } : null;
+  const attKo = att && !(has("deliver") && A("slug") && att.session && /^[0-9a-f]{40}$/.test(att.head || ""));
+  if (!root || strani.length || attKo || has("check") === has("deliver")) {
+    if (attKo) console.error("--session e --head (40 caratteri) vanno insieme, con --deliver e --slug");
+    if (strani.length) console.error(`argomento non riconosciuto o senza valore: ${strani.join(" ")}`); console.error("uso: sw-raccolta.mjs --root=<SteelWolf_Empire> --check | --deliver [--slug=<slug> [--session=<S> --head=<sha>]]"); process.exit(3); }
   if (has("deliver")) {
-    let r; try { r = deliver(root, { slug: A("slug"), index: A("index") }); } catch (e) { r = { code: 2, righe: [e.message] }; }
+    let r; try { r = deliver(root, { slug: A("slug"), index: A("index"), attesa: att }); } catch (e) { r = { code: 2, righe: [e.message] }; }
     console.log(`SW-RACCOLTA consegna: ${{ 0: "OK", 10: "NON APPLICABILE", 2: "IN SOSPESO" }[r.code]}`); r.righe.forEach(x => console.log(`  ${x}`)); process.exit(r.code);
   }
   let r; try { r = collect(root, { slug: A("slug"), index: A("index") }); } catch (e) { console.error(`SW-RACCOLTA: STOP\n  · ${e.message}`); process.exit(2); }

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { sameLocation, todayIn } from "../policy.mjs";
 import { parseEsiti, esitoDentro, deliver } from "../sw-raccolta.mjs";
-export const IDS = ["HS1","HS2","HS3","HS4","HS5","HS6","HS7","HS8","HS9","HS10","HS11","HS12","HS13","HS14","HS15","HS16","HS17","HE1","OP1","OP2","OP3","OP4","OP5","OP6","OP7","ML1","EN1","EN2","RA1","RA2","RA3","RA4","RA5","RA6","RA7","RA8","RA9","RA10","RA11","RA12","RA13","RA14","RA15","RA16","HS18","HS19","HS20","HS21","OP8","OP9","OP10","RA17","RA18","RA19","RA20","RA21","RA22","HS22","HS23","DL1","DL2","DL3","DL4","DL5","DL6","DL7","DL8","DL9","DL10","DL11","DL12","DL13","HS24","DL14"];
+export const IDS = ["HS1","HS2","HS3","HS4","HS5","HS6","HS7","HS8","HS9","HS10","HS11","HS12","HS13","HS14","HS15","HS16","HS17","HE1","OP1","OP2","OP3","OP4","OP5","OP6","OP7","ML1","EN1","EN2","RA1","RA2","RA3","RA4","RA5","RA6","RA7","RA8","RA9","RA10","RA11","RA12","RA13","RA14","RA15","RA16","HS18","HS19","HS20","HS21","OP8","OP9","OP10","RA17","RA18","RA19","RA20","RA21","RA22","HS22","HS23","DL1","DL2","DL3","DL4","DL5","DL6","DL7","DL8","DL9","DL10","DL11","DL12","DL13","HS24","DL14","CX1","CX2","CX3","CX4","CX5","CX6","CX7","CX8","CX9","CX10","CX11","CX12","CX13","CX14","CX15"];
 export function scrivanieTests({ base, chk, skipped, runGate, sessionDir }) {
   let k = 0; const mk = (t) => { const d = join(base, "scr-" + t + "-" + Date.now() + "-" + (k++)); mkdirSync(d, { recursive: true }); return d; };
   const put = (f, s) => { mkdirSync(join(f, ".."), { recursive: true }); writeFileSync(f, s); };
@@ -52,6 +52,16 @@ export function scrivanieTests({ base, chk, skipped, runGate, sessionDir }) {
   neg("HS22", "done assente", home("HS22", CARD(45, { done: null })), /CLOSE_STATUS_DONE/);
   neg("HS23", "done vuoto", home("HS23", CARD(45, { done: "[]" })), /CLOSE_STATUS_DONE/);
   neg("HS24", "done con voce vuota", home("HS24", CARD(45, { done: "\n  - \"\"" })), /CLOSE_STATUS_DONE/);
+  { const ko = []; for (const [k, v] of [["project", "p-d"], ["desk", "ST-Prova Due"], ["last_session", "S45"], ["date", "2026-01-02"], ["status", "green"]]) { const x = close(home("CX6" + k, CARD(45, { [k]: v + "\n  # nota\n\n  altro" }))), y = close(home("CX6b" + k, CARD(45, { [k]: v + "\n  altro" }))); if (x.code !== 2 || y.code !== 2 || !/continua sulla riga dopo/.test(y.out)) ko.push(k); }
+    const bene = close(home("CX6ok", CARD(45, { status: "green   # commento\n  # altro commento" })));
+    chk(!ko.length && bene.code === 0, "CX6", "campi obbligatori che continuano sulla riga dopo (per PyYAML 'green red'): STOP; un commento sotto resta ammesso", `      ${ko.join(",")} ${bene.code}`); }
+  { const ko = ["\\U00110000", "\\UFFFFFFFF", "\\uD800"].filter(e => { const x = close(home("CX7", CARD(45) + `notes: "a ${e} b"\n`)); return x.code !== 2 || !/non e' un carattere valido/.test(x.out); }), bene = close(home("CX7ok", CARD(45) + 'notes: "\\U0001F600 \\u00e8"\n'));
+    chk(!ko.length && bene.code === 0, "CX7", "escape oltre U+10FFFF o surrogati in un altro campo: STOP; quelli validi passano", `      ${ko.join(",")} ${bene.code}`); }
+  { const d = home("CX8", null, CARD(45)); put(join(d, "p-d", "_session"), "sono un file\n"); neg("CX8", "_session e' un file: STOP, non 'scheda assente'", d, /CLOSE_STATUS_UNREADABLE/); }
+  { const ko = [["status", "green\n \u00a0"], ["done", "[fatto? ]"], ["done", "[a, fatt? o]"], ["desk", "ST\u2003Due"], ["pending", "[2026-02-30]# c"], ["a12:30 ", "0x_"]].filter(([k, v]) => close(home("CX12", CARD(45, { [k]: v }))).code !== 2), bene = close(home("CX12ok", CARD(45) + "notes: perche' no? si\n"));
+    chk(!ko.length && bene.code === 0, "CX12", "spazio speciale o '?' in una lista in linea (PyYAML legge altro o si ferma): STOP", `      ${JSON.stringify(ko)} ${bene.code}`); }
+  { const ko = ['\n  - " "', '\n  - "\\x20"', "\n  - ~", '\n  - ref: ""', "\n  - |2", "\n  - l'esito: \"\"", '["", " "]'].filter(v => close(home("CX9", CARD(45, { done: v }))).code !== 2), bene = ['\n  - "è fatto"', "\n- fatto", '\n  - ref: S45-a\n    note: ok', "[a, b]", '\n  - ""\n  - fatto'].filter(v => close(home("CX9ok", CARD(45, { done: v }))).code !== 0);
+    chk(!ko.length && !bene.length, "CX9", "done con sole voci vuote o di spazi: STOP; almeno una voce vera: passa", `      ko=${JSON.stringify(ko)} bene=${JSON.stringify(bene)}`); }
   neg("HS18", "data inesistente senza virgolette in un altro campo: PyYAML la rifiuta", home("HS18", CARD(45) + "pending:\n  - 2026-02-30\n"), /data inesistente/);
   neg("HS19", "chiave << senza virgolette", home("HS19", CARD(45) + "<<: x\n"), /valore speciale YAML|CLOSE_STATUS_NEXT_INVALID/);
   neg("HS20", "desk: null non e' un nome", home("HS20", CARD(45, { desk: "null" })), /CLOSE_STATUS_FIELD\].*desk/);
@@ -84,6 +94,14 @@ export function scrivanieTests({ base, chk, skipped, runGate, sessionDir }) {
   chk(isStop(g) && c7.code === 2, "OP7", "NEGATIVO: briefing cambiato PRIMA dell'apertura, senza receipt -> STOP anche in commit, come prima", `      exit=${g.code},${c7.code}`);
   p = prep("OP8"); renameSync(join(p.r, "SESSION_BRIEFINGS", "S46_OPEN.md"), join(p.d, "parcheggiato.md")); runGate([...p.a, "--mode=commit", "--session=S46"]); g = runGate([...p.a, "--mode=check"]);
   chk(isOpen(g), "OP8", "receipt scritto e briefing non ancora: OPEN, mai un secondo PASS", `      exit=${g.code}`);
+  { const ko = []; for (const [nome, over] of [["sessione", { session: "S45" }], ["progetto", { project: "p-altro" }]]) for (const conBriefing of [false, true]) {
+      p = prep("CX10"); if (!conBriefing) renameSync(join(p.r, "SESSION_BRIEFINGS", "S46_OPEN.md"), join(p.d, "parcheggiato.md")); runGate([...p.a, "--mode=commit", "--session=S46"]); writeFileSync(p.rc, JSON.stringify({ ...JSON.parse(readFileSync(p.rc, "utf8")), ...over }));
+      g = runGate([...p.a, "--mode=check"]); if (!isStop(g) || !/OPEN_RECEIPT_INCOHERENT/.test(g.out)) ko.push(nome + conBriefing); }
+    chk(!ko.length, "CX10", "receipt canonico di S46 con dentro un'altra sessione o un altro progetto: STOP, mai un secondo PASS", `      ${ko.join(",")}`); }
+  p = prep("CX13"); put(join(p.r, "_session", "receipts", "strano.json"), "null"); g = runGate([...p.a, "--mode=commit", "--session=S46"]); const pB = prep("CX13b"); put(pB.rc, JSON.stringify({ kind: "session-number", project: "p-d", session: "S45" })); const gB = runGate([...pB.a, "--mode=commit", "--session=S46"]);
+  chk(g.code === 0 && gB.code === 2 && /OPEN_RECEIPT_INCOHERENT/.test(gB.out), "CX13", "commit: un JSON 'null' non lo fa cadere; receipt canonico con un'altra sessione -> STOP", `      exit=${g.code},${gB.code}`);
+  p = opened("CX11"); renameSync(p.rc, join(p.r, "_session", "receipts", "copia di p-d_S46.json")); g = runGate([...p.a, "--mode=check"]);
+  chk(isOpen(g), "CX11", "unico receipt coerente ma rinominato, briefing presente: OPEN come senza briefing", `      exit=${g.code}`);
   p = prep("OP9"); renameSync(join(p.r, "SESSION_BRIEFINGS", "S46_OPEN.md"), join(p.d, "parcheggiato.md")); put(join(p.r, "_session", "receipts", "p-d_S46_CLOSE.json"), JSON.stringify({ kind: "session-close", project: "p-d", session: "S46" })); g = runGate([...p.a, "--mode=check"]);
   chk(isStop(g) && /NEXT_ALREADY_RECORDED/.test(g.out), "OP9", "NEGATIVO: ricevuta di chiusura di S46 senza briefing -> STOP, non PASS", `      exit=${g.code}`);
   p = opened("OP10"); put(join(p.r, "SESSION_BRIEFINGS", "S46-STATO.md"), "x\n"); g = runGate([...p.a, "--mode=check"]);
@@ -146,12 +164,28 @@ export function scrivanieTests({ base, chk, skipped, runGate, sessionDir }) {
   D.card(CARD(7, { status: "yellow" })); const v1 = G(D.r, ["rev-parse", "HEAD"]); D.chiudi(7); C = con(D.d, "--slug=p-d"); const s2 = suOrigin(D.d);
   chk(C.code === 0 && /status: yellow/.test(s2), "DL3", "S7 richiusa con una correzione: la consegna aggiorna la scheda", `      exit=${C.code}`);
   G(D.r, ["update-ref", "refs/remotes/origin/dev", v1]); C = con(D.d, "--slug=p-d");
-  chk(C.code === 2 && /HUB_PIU_AVANTI/.test(C.out) && suOrigin(D.d) === s2, "DL4", "clone della scrivania fermo alla prima chiusura di S7: non cancella la correzione", `      exit=${C.code}`);
+  chk(C.code === 0 && /gia' nell'Hub/.test(C.out) && suOrigin(D.d) === s2, "DL4", "clone della scrivania fermo alla prima chiusura di S7: la consegna lo aggiorna e non cancella la correzione", `      exit=${C.code}`);
   /* clone davvero indietro: il commit della correzione, consegnata da un altro PC, qui non esiste */
   D = desk("DL10"); D.card(CARD(7)); const h1 = D.chiudi(7); con(D.d); hubPub(D.d, suOrigin(D.d).replace(h1.slice(0, 7), "abcdef0").replace("status: green", "status: yellow")); C = con(D.d, "--slug=p-d");
   chk(C.code === 2 && /HUB_PIU_AVANTI/.test(C.out) && /status: yellow/.test(suOrigin(D.d)), "DL10", "stessa sessione, commit nell'Hub sconosciuto a questo clone: non lo so = non sovrascrivo", `      exit=${C.code}`);
-  D = desk("DL14"); D.card(CARD(7)); D.chiudi(7); G(D.r, ["update-ref", "-d", "refs/remotes/origin/dev"]); const tutte = con(D.d).code; C = con(D.d, "--slug=p-d");
+  D = desk("DL14"); D.card(CARD(7)); D.chiudi(7); G(D.d, ["-C", join(D.d, "origin.git"), "branch", "-m", "dev", "altro"]); G(D.r, ["update-ref", "-d", "refs/remotes/origin/dev"]); const tutte = con(D.d).code; C = con(D.d, "--slug=p-d");
   chk(tutte === 10 && C.code === 2 && /NON_PUBBLICATO/.test(C.out), "DL14", "ramo della scrivania assente su origin: guasto se la si chiede per nome, non nel giro generale", `      exit=${tutte},${C.code}`);
+  /* giro Codex S233 (20261222-101657) */
+  D = desk("CX1"); D.card(CARD(7)); const cx7 = D.chiudi(7); con(D.d); const vecchio = G(D.r, ["rev-parse", "HEAD"]); D.card(CARD(8)); D.chiudi(8); G(D.r, ["update-ref", "refs/remotes/origin/dev", vecchio]); C = con(D.d, "--slug=p-d");
+  chk(C.code === 0 && /consegnata: p-d S8/.test(C.out) && /last_session: S8/.test(suOrigin(D.d)), "CX1", "clone fermo a S7 con S8 gia' su origin: la consegna aggiorna il riferimento e porta S8", `      exit=${C.code}`);
+  const cxA = con(D.d, "--slug=p-d", "--session=S7", `--head=${cx7}`), cxB = con(D.d, "--slug=p-d", "--session=S9", `--head=${"a".repeat(40)}`), cxC = con(D.d, "--slug=p-d", "--session=S8");
+  chk(cxA.code === 2 && /attesa la chiusura S7/.test(cxA.out) && cxB.code === 2 && cxC.code === 3, "CX2", "il publisher chiede una chiusura precisa: un'altra non vale come consegnata; --session senza --head = uso errato", `      exit=${cxA.code},${cxB.code},${cxC.code}`);
+  renameSync(join(D.d, "origin.git"), join(D.d, "origin.via")); C = con(D.d, "--slug=p-d"); const cxT = con(D.d); renameSync(join(D.d, "origin.via"), join(D.d, "origin.git"));
+  chk(C.code === 2 && /fetch della scrivania non riuscito/.test(C.out) && cxT.code === 2, "CX3", "origin della scrivania irraggiungibile: in sospeso, mai 'gia' nell'Hub'", `      exit=${C.code},${cxT.code}`);
+  D = desk("CX14"); D.card(CARD(6)); D.chiudi(6); con(D.d); D.card(CARD(7)); const cx14 = D.pub("chiusura S7 senza ricevuta"); const cxS = con(D.d, "--slug=p-d"); C = con(D.d, "--slug=p-d", "--session=S7", `--head=${cx14}`);
+  chk(cxS.code === 0 && C.code === 2 && /attesa la chiusura S7/.test(C.out), "CX14", "ricevuta di S7 non ancora pubblicata: il comando del publisher (con --session e --head) resta in sospeso, non dice OK per S6", `      exit=${cxS.code},${C.code}`);
+  G(D.r, ["update-ref", "-d", "refs/remotes/origin/dev"]); renameSync(join(D.d, "origin.git"), join(D.d, "origin.via")); C = con(D.d); renameSync(join(D.d, "origin.via"), join(D.d, "origin.git"));
+  chk(C.code === 2, "CX15", "giro generale: fetch fallito su un clone senza riferimento locale = guasto, non 'mai pubblicata'", `      exit=${C.code}`);
+  let cx4 = []; for (const [nome, testo] of [["doppio", (x) => x.replace("last_session: S7", "last_session: S7\nlast_session: S9")], ["continuato", (x) => x.replace("last_session: S7", "last_session: S7\n  bis")], ["virgolette", (x) => x.replace("last_session: S7", "last_session: S7\n\"last_session\": S9")]]) {
+    D = desk("CX4" + nome); D.card(CARD(7)); D.chiudi(7); con(D.d); const prima = testo(suOrigin(D.d)); hubPub(D.d, prima); D.card(CARD(8)); D.chiudi(8); C = con(D.d, "--slug=p-d"); if (!(C.code === 2 && /COPIA_NON_LEGGIBILE/.test(C.out) && suOrigin(D.d) === prima)) cx4.push(nome + C.code); }
+  chk(!cx4.length, "CX4", "last_session doppio, continuato o fra virgolette nella scheda dell'Hub: non si sovrascrive", `      ${cx4.join(",")}`);
+  D = desk("CX5"); D.card(CARD(7)); D.chiudi(7); con(D.d); const senza = suOrigin(D.d).replace(/^head:.*\n/m, "").replace("status: green", "status: yellow"); hubPub(D.d, senza); C = con(D.d, "--slug=p-d");
+  chk(C.code === 2 && /ordine non dimostrabile/.test(C.out) && suOrigin(D.d) === senza, "CX5", "stessa sessione, scheda dell'Hub senza head: ordine non dimostrabile, non si sovrascrive", `      exit=${C.code}`);
   D = desk("DL11"); D.card(CARD(7)); D.chiudi(7); con(D.d); const v7 = suOrigin(D.d); D.card(CARD(8)); D.chiudi(8);
   let x11 = deliver(D.d, { slug: "p-d", dopoConfronto: (g) => { if (g === 1) hubPub(D.d, v7.replace("last_session: S7", "last_session: S9")); } });
   chk(x11.code === 2 && x11.righe.some(x => /HUB_PIU_AVANTI/.test(x)) && /last_session: S9/.test(suOrigin(D.d)), "DL11", "una scheda piu' nuova arriva fra confronto e commit (ref gia' aggiornato): non viene sostituita e il motivo si legge", `      ${JSON.stringify(x11)}`);

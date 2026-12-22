@@ -70,7 +70,7 @@ function Get-GitExit {
   $null = & git @args 2>&1 | ForEach-Object { "$_" }
   return $LASTEXITCODE
 }
-function Get-SwDeliverCommand { return ('node "' + (Join-Path $PSScriptRoot 'sw-raccolta.mjs') + '" "--root=' + $Root + '" --deliver --slug=' + $Project) }
+function Get-SwDeliverCommand { return ('node "' + (Join-Path $PSScriptRoot 'sw-raccolta.mjs') + '" "--root=' + $Root + '" --deliver --slug=' + $Project + ' --session=' + $Session + ' --head=' + $head) }
 function Send-SwStatus {
   # Consegna della scheda all'Hub (ADR-051, disegno v0.4). Gira DOPO la ricevuta pubblicata: qualunque cosa succeda qui la
   # chiusura resta valida, quindi niente Stop-Publish e niente exit. PS 5.1: stderr di node non deve diventare terminante.
@@ -80,7 +80,7 @@ function Send-SwStatus {
   try {
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $out = @('node non trovato nel PATH') }
     elseif (-not (Test-Path -LiteralPath $js)) { $out = @('manca ' + $js) }
-    else { $out = @(& node $js ('--root=' + $Root) '--deliver' ('--slug=' + $Project) 2>&1 | ForEach-Object { "$_" }); $code = $LASTEXITCODE }
+    else { $out = @(& node $js ('--root=' + $Root) '--deliver' ('--slug=' + $Project) ('--session=' + $Session) ('--head=' + $head) 2>&1 | ForEach-Object { "$_" }); $code = $LASTEXITCODE }
   } catch { $code = 2; $out = @($_.Exception.Message) }
   Write-Host ""
   if ($code -eq 0) { Write-Host ("SCHEDA CONSEGNATA ALL'HUB: " + $Project + " " + $Session) -ForegroundColor Green }

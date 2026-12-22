@@ -255,7 +255,10 @@ const openReceipt = (S) => {
   for (const f of (existsSync(odir) ? readdirSync(odir) : [])) {
     if (!f.toLowerCase().endsWith(".json")) continue;
     let e; try { e = JSON.parse(readFileSync(join(odir, f), "utf8")); } catch { die(2, [`[OPEN_RECEIPT_UNREADABLE] ${f}: JSON illeggibile nella cartella receipts; non posso escludere che ${S} sia gia' aperta. Decide l'owner.`]); }
-    if (!e || !isMine(e.project) || e.session !== S) continue;
+    /* nome canonico di S ma contenuto di un'altra sessione o progetto: e' il receipt di S rovinato, non un'assenza (Codex S233 B3) */
+    const mio = e && isMine(e.project) && e.session === S;
+    if (!mio && receiptRules(P).NAMES.some(k => f.toLowerCase() === `${k}_${S}.json`.toLowerCase())) die(2, [`[OPEN_RECEIPT_INCOHERENT] ${S}: ${f} ha il nome del receipt di apertura ma dentro dice progetto "${e && e.project}", sessione "${e && e.session}". Nessuna nuova apertura: decide l'owner.`]);
+    if (!mio) continue;
     /* revisione Codex S217, bloccante 1: una ricevuta di CHIUSURA (o di qualunque altro tipo) della sessione proposta
      * dimostra che quella sessione e' gia' esistita: mai PASS, mai OPEN. */
     if (e.kind !== "session-number") die(2, [`[NEXT_ALREADY_RECORDED] ${S}: in ${f} c'e' una ricevuta di tipo "${e.kind}" per la sessione proposta: ${S} risulta gia' esistita. Nessuna apertura: decide l'owner.`]);
@@ -273,8 +276,7 @@ if (mode === "check" && r.status !== "OK" && r.proposed && r.lastOccupied && r.c
   const re = new RegExp("^" + esc + "(\\d+)_(OPEN|CLOSE)\\.md$", "i");
   const beyond = br.names.filter(x => { const m = x.match(re); return m && parseInt(m[1], 10) > occ; });
   if (beyond.length === 1 && beyond[0].toLowerCase() === `${r.proposed}_OPEN.md`.toLowerCase() &&
-      !br.names.some(x => x !== beyond[0] && new RegExp(`^${esc}${occ + 1}(?![0-9])`, "i").test(x)) &&
-      existsSync(join(P.repoPath, "_session", "receipts", `${P.slug}_${r.proposed}.json`))) {
+      !br.names.some(x => x !== beyond[0] && new RegExp(`^${esc}${occ + 1}(?![0-9])`, "i").test(x))) {
     const o = openReceipt(r.proposed);
     if (o && o.same) {
       console.log(`SESSION GATE: OPEN ${r.proposed} — ${P.slug} (sessione GIA APERTA: ${beyond[0]} + receipt di apertura coerente; informativo, mode=check READ-ONLY, NESSUNA nuova apertura)`);
@@ -308,7 +310,9 @@ if (given && resolvePath(given) !== out) die(3, [`--receipt="${given}" non e' il
 for (const f of readdirSync(dir)) {
   if (!f.toLowerCase().endsWith(".json")) continue;   /* .JSON incluso (revisione Codex S217, bloccante 3) */
   let e; try { e = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
-  if (isMine(e.project) && e.session === r.next)
+  if (receiptRules(P).NAMES.some(k => f.toLowerCase() === `${k}_${r.next}.json`.toLowerCase()) && !(e && isMine(e.project) && e.session === r.next))
+    die(2, [`[OPEN_RECEIPT_INCOHERENT] ${r.next}: ${f} ha il nome del receipt di apertura ma un contenuto diverso. Decide l'owner.`]);
+  if (e && isMine(e.project) && e.session === r.next)
     die(2, [`esiste gia un receipt per ${P.slug}/${r.next}: ${f} — un numero, un receipt. Rimuoverlo e' decisione owner.`]);
 }
 try { writeFileSync(out, JSON.stringify({ kind: "session-number", version: 4, ...ident, session: r.next,

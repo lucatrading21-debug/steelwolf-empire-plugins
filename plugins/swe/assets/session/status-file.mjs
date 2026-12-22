@@ -4,7 +4,7 @@
  *   <repo>/_session/status.yaml           scheda DI CASA: se esiste, vale questa (regole in piu', vedi `home`)
  *   <Hub>/_status/<slug>.yaml             scheda nell'Hub (ADR-029): se la prima non esiste, come sempre
  * Il repository dell'Hub resta su _status/: una scheda di casa li' e' uno STOP. Sola lettura. (c) 2026 Luke SteelWolf. */
-import { lstatSync, readdirSync } from "node:fs";
+import { lstatSync, statSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 export const HOME_REL = "_session/status.yaml";
 export const HOME_MAX = 8 * 1024;
@@ -18,13 +18,16 @@ export function headingDate(text, prefix, n) {
 }
 /* Nome scritto con maiuscole diverse: su Windows il file si vede, in git e su Linux no. Va fermato, non interpretato. */
 export const wrongCase = (names) => names.find(x => x !== "status.yaml" && x.toLowerCase() === "status.yaml");
-/* { path, home } oppure { error, path }. Assente = ENOENT/ENOTDIR soltanto: qualunque altro errore non e' un'assenza. */
+/* { path, home } oppure { error, path }. Assente = ENOENT soltanto: qualunque altro errore non e' un'assenza. _session che non e' una
+ * cartella e' un danno, non un'assenza (Codex S233 N1; Windows risponde ENOENT anche li', quindi si guarda prima la cartella). */
 export function statusSource(P) {
   const path = join(P.repoPath, "_session", "status.yaml"), hub = join(dirname(P.indexPath), `${P.slug}.yaml`);
-  let st = null, near = null;
-  try { near = wrongCase(readdirSync(join(P.repoPath, "_session"))); } catch (e) { if (e.code !== "ENOENT" && e.code !== "ENOTDIR") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
+  let st = null, near = null, dir = null;
+  try { dir = statSync(join(P.repoPath, "_session")); } catch (e) { if (e.code !== "ENOENT") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
+  if (dir && !dir.isDirectory()) return { path, error: `[CLOSE_STATUS_UNREADABLE] ${join(P.repoPath, "_session")}: deve essere una cartella` };
+  try { near = wrongCase(readdirSync(join(P.repoPath, "_session"))); } catch (e) { if (e.code !== "ENOENT") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
   if (near) return { path, error: `[CLOSE_STATUS_NAME] _session/${near}: il nome deve essere esattamente status.yaml, tutto minuscolo` };
-  try { st = lstatSync(path); } catch (e) { if (e.code !== "ENOENT" && e.code !== "ENOTDIR") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
+  try { st = lstatSync(path); } catch (e) { if (e.code !== "ENOENT") return { path, error: `[CLOSE_STATUS_UNREADABLE] ${path}: ${e.message}` }; }
   if (!st) return { path: hub, home: false };
   if (isHubRepo(P)) return { path, error: `[CLOSE_STATUS_HUB_HOME] ${path}: il repository dell'Hub usa ${hub}, non una scheda di casa (ADR-051). Due schede per lo stesso progetto: decide l'owner quale resta` };
   if (!st.isFile()) return { path, error: `[CLOSE_STATUS_NOT_FILE] ${path}: deve essere un file normale (non una cartella ne' un collegamento)` };
@@ -205,6 +208,12 @@ function readNext0(st) {
   return ok(val);
 }
 
+/* Vero se il valore della chiave di primo livello continua sulle righe sotto: per YAML "green" + "  red" e' "green red" (Codex S233 B1). */
+export function continued(st, key) {
+  const L = String(st).split(/\r?\n/), i = L.findIndex(l => new RegExp("^" + key + "[ \\t]*:(?=[ \\t]|$)").test(l));
+  const nx = i < 0 ? undefined : L.slice(i + 1).find(l => l.trim() !== "" && !/^[ \t]*#/.test(l));
+  return nx !== undefined && /^[ \t]/.test(nx);
+}
 /* Controlla una scheda. buf = byte del file. o = { label, prefix, n, today, headingDate?, home: {slug} | null }.
  * Restituisce l'elenco dei problemi, vuoto = valida. */
 export function checkStatus(buf, o) {
@@ -255,12 +264,22 @@ function checkHome(buf, st, stp, home, top1) {
   if (pr.v !== home.slug) bad.push(`[CLOSE_STATUS_PROJECT] ${stp}: project = ${pr.n > 1 ? `presente ${pr.n} volte` : pr.v || (pr.n ? `non leggibile ("${pr.raw}")` : "assente")}, atteso ${home.slug}`);
   if (!dk.v || !/^[A-Za-z]/.test(dk.v) || /^(null|true|false|yes|no|on|off|y|n)$/i.test(dk.v)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: desk ${dk.n > 1 ? `presente ${dk.n} volte` : dk.n ? "vuoto o non leggibile" : "assente"}`);
   if (!STATES.includes(ss.v)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: status = ${ss.n > 1 ? `presente ${ss.n} volte` : ss.v || (ss.n ? `non leggibile ("${ss.raw}")` : "assente")}, ammessi ${STATES.join(", ")}`);
+  for (const k of ["project", "desk", "last_session", "date", "status"]) if (continued(st, k)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${k} continua sulla riga dopo: scrivilo su una riga sola`);
+  /* spazi che per JavaScript sono spazi e per YAML testo (non separabile, tipografici), e "?" di chiave dentro [ ]: trovati col fuzz S233 */
+  st.split(/\r?\n/).forEach((l, i) => {
+    if (/[^\S \t\r]/.test(l)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: riga ${i + 1}: spazio speciale (non separabile o simile): usa uno spazio normale`);
+    if (/^[^"'#]*[:-][ ]+\[[^\]]*\?[ ]*[ ,\]]/.test(l)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: riga ${i + 1}: "?" dentro una lista in linea: scrivila a blocco, una voce per riga`); });
+  /* escape oltre U+10FFFF: PyYAML si ferma; surrogati: il roll-up non riesce a scriverli in UTF-8 (Codex S233 B2). Prudente: ovunque nel file */
+  for (const m of st.matchAll(/\\(?:U([0-9A-Fa-f]{8})|u([0-9A-Fa-f]{4}))/g)) { const cp = parseInt(m[1] || m[2], 16);
+    if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${m[0]} non e' un carattere valido: scrivi il carattere vero`); }
   /* "cosa ho fatto" arriva all'Hub solo se c'e': done = una voce almeno, in lista a blocco o in linea (v0.4) */
   const L = st.split(/\r?\n/), at = L.flatMap((l, i) => /^done[ \t]*:(?=[ \t]|$)/.test(l) ? [i] : []);
-  const VUOTA = /^[ ]*(""|''|~|null|Null|NULL)[ ]*([\],#]|$)/;
   const inl = at.length ? L[at[0]].replace(/^done[ \t]*:[ \t]*/, "").replace(/(^|[ ])#.*$/, "").trim() : "";
-  const nx = at.length ? L.slice(at[0] + 1).find(l => l.trim() && !/^[ ]*#/.test(l)) : undefined;
-  if (at.length !== 1 || !((/^\[[ ]*[^\] ]/.test(inl) && !VUOTA.test(inl.slice(1))) || (inl === "" && nx && /^[ ]*-[ ]+[^ #]/.test(nx) && !VUOTA.test(nx.replace(/^[ ]*-/, ""))))) bad.push(`[CLOSE_STATUS_DONE] ${stp}: done ${at.length > 1 ? `presente ${at.length} volte` : "assente o vuoto"}: elenca almeno una cosa fatta in questa sessione`);
+  const sotto = at.length ? L.slice(at[0] + 1) : [], fine = sotto.findIndex(l => /^[^ \t#-]/.test(l)), voci = sotto.slice(0, fine < 0 ? undefined : fine).filter(l => l.trim() && !/^[ ]*#/.test(l));
+  /* una voce conta se, tolti trattino, chiave, commento, escape e null, resta almeno una lettera o una cifra */
+  const piena = (x) => /[\p{L}\p{N}]/u.test(x.replace(/(^|[ ])#.*$/, "").replace(/^[ ]*(?:-[ ]+)*/, "").replace(/^(?!["']).*?:(?=[ ]|$)/, "").replace(/^[ ]*[|>][-+0-9]*[ ]*$/, "").replace(/\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)/g, " ").replace(/^[ ]*(~|null)[ ]*$/i, ""));
+  const lista = /^\[.*\]$/.test(inl) ? inl.slice(1, -1).split(",") : inl === "" && voci.length && /^[ ]*-([ ]|$)/.test(voci[0]) ? voci : [];
+  if (at.length !== 1 || !lista.some(piena)) bad.push(`[CLOSE_STATUS_DONE] ${stp}: done ${at.length > 1 ? `presente ${at.length} volte` : "assente o vuoto"}: elenca almeno una cosa fatta in questa sessione`);
   for (const k of ["branch", "head"]) if (new RegExp("^" + k + "[ \\t]*:", "m").test(st)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: ${k} non va nella scheda di casa: lo certifica la ricevuta di chiusura`);
   bad.push(...implicitTypes(st).map(x => `[CLOSE_STATUS_FIELD] ${stp}: ${x}`));
   if (/\r(?!\n)/.test(st)) bad.push(`[CLOSE_STATUS_FIELD] ${stp}: a capo solo CR: usa LF o CRLF`);   /* per YAML e' un a capo, per questo lettore no */
@@ -272,8 +291,8 @@ function checkHome(buf, st, stp, home, top1) {
 function implicitTypes(st) {
   const out = [];
   st.split(/\r?\n/).forEach((l, i) => {
-    let r = l.replace(/^[ ]*(?:-[ ]+)*/, "").replace(/(^|[ ])#.*$/, "").trim();
-    const m = r.match(/^([^"'\[{][^:]*?)[ ]*:(?:[ ]+(.*))?$/), parts = m ? [m[1], m[2] || ""] : [r];
+    let r = l.replace(/^[ ]*(?:-[ ]+)*/, "").replace(/(^|[ \]}])#.*$/, "$1").trim();
+    const m = r.match(/^([^"'\[{].*?)[ ]*:(?:[ ]+(.*))?$/), parts = m ? [m[1], m[2] || ""] : [r];
     for (let v of parts.flatMap(x => /^\[.*\]$/.test(x.trim()) ? x.trim().slice(1, -1).split(",") : [x])) {
       v = v.trim();
       const d = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/);

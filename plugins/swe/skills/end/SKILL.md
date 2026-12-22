@@ -234,7 +234,7 @@ Causa (S206): aggiornare il blocco dipendeva dalla memoria di chi chiude. DOPO e
 - **Scheda di stato (S214, A1-bis, ADR-029; S233, ADR-051).** Il gate controlla anche la scheda di stato: `<repo>/_session/status.yaml`
   se esiste (con in piu' `project` = slug, `desk`, `status`, tetto 8 KB), altrimenti `_status/<slug>.yaml` accanto all'index: `last_session` = `S<n>` e `date` (YYYY-MM-DD) tra la data dell'intestazione `## <data> ... S<n>` e
   oggi. Codici: `CLOSE_STATUS_MISSING` (file assente: crealo da `_TEMPLATE.yaml`), `CLOSE_STATUS_STALE`,
-  `CLOSE_STATUS_DATE`. **Ordine:** il roll-up (§0-ter, sovrascrivi `_status/<slug>.yaml`) va fatto PRIMA di questo gate,
+  `CLOSE_STATUS_DATE`. **Ordine:** l'aggiornamento della scheda di stato (§0-ter: quella di casa se esiste, e allora **niente** scritture in `_status/` dell'Hub; altrimenti `_status/<slug>.yaml`) va fatto PRIMA di questo gate,
   e la sua pubblicazione nell'Hub resta quella di oggi (per `predator` e per la scheda di casa nello stesso manifest; per gli altri progetti
   il commit sull'Hub come prima: questa versione NON cambia chi pubblica cosa). Causa: il Journal ha chiuso S54-S56
   con il file fermo a S53.
