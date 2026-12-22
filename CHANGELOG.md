@@ -7,6 +7,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.28.0] - swe 1.26.0 - 2026-12-22
+
+> **S233, L11.89, ADR-051 (Hub):** per chiudere, una scrivania con la guardia aveva bisogno di una sessione Hub aperta e di due
+> incolla dell'owner. Ora tiene la scheda di stato a casa propria e, alla chiusura, il publisher la consegna all'Hub (disegno v0.4).
+
+### Added
+- `status-file.mjs`: validatore unico della scheda di stato, estratto da `session-gate.mjs` e usato anche dalla raccolta.
+- `session-gate --mode=close`: se `<repo>/_session/status.yaml` esiste legge quella (in piu': `project`, `desk`, `status`, 8 KB,
+  UTF-8, `done` non vuoto, niente `branch`/`head`/`---`); se non esiste, `_status/<slug>.yaml` dell'Hub come prima. Nell'Hub quel file e' uno STOP.
+- `sw-raccolta.mjs`: `--check` (sola lettura) e `--deliver`; legge la scheda nel commit certificato dalla ricevuta su `origin`. La
+  consegna costruisce il commit con un indice git temporaneo sopra `origin` dell'Hub: cartella, stage e HEAD non cambiano, mai force.
+- `swe-publish.ps1`: con `-Kind close`, se la scheda di casa esiste deve essere nel manifest; dopo la ricevuta la consegna all'Hub. Consegna fallita = chiusura valida (exit 0) e comando per ripeterla.
+- 94 prove nuove (`tests/scrivanie-tests.mjs`); le 172 precedenti con esito identico. `run-publish-tests.ps1` v0.5: T14 e T15 (scheda e
+  consegna), T8 e T13 riallineate.
+- Revisione Codex 20261222-101657 (FAIL, 6 bloccanti, tutti corretti): campi della scheda di casa su piu' righe, escape Unicode non validi,
+  receipt canonico rovinato, consegna con clone indietro o di un'altra sessione, scheda dell'Hub ambigua. Secondo giro 20261222-113736 (FAIL, 2 bloccanti): quale scheda e' piu' recente ora lo dice git, non il testo. Terzo e ultimo giro 20261222-170059 (FAIL, 1 bloccante su una riga di `done`):
+  corretta dopo il giro con GO dell'owner, non rivista da Codex.
+- `swe-publish.ps1`: `-Session` ora rispetta le maiuscole del prefisso (`s45` non passa piu').
+
+### Fixed
+- `session-gate --mode=check` a sessione aperta dava STOP invece di `OPEN S<n>` se il briefing preparato era stato aggiornato con la
+  conferma dell'owner (misurato in S233) o se c'erano note `DA_*` nuove (L9.54); e da una chat nuova, per l'id di
+  montaggio della VM nel receipt. Resta STOP un altro file `S<n>_*` o `S<n>-*` accanto al briefing (GP21, S217).
+- `--mode=check` fra `--mode=commit` e la scrittura del briefing dava un secondo PASS: ora `OPEN S<n>` (revisione S233).
+
 ## [marketplace 1.27.3] - swe 1.25.3 - 2026-12-19
 
 > **S230, misure in ST-Observatory S4 (thread in Remote Control):** il thread aveva sia `mcp__visualize__show_widget` sia

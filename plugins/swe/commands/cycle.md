@@ -121,6 +121,7 @@ in `skills/cycle/SKILL.md`. Riferimento completo body: vedi SKILL.md.
 1. Esegui l'intera sequenza di `/swe:end` (skill `end`):
    - Step 0 chiusura interattiva (raccolta dati D6)
    - SESSION_LOG + LESSONS_LEARNED + EMPIRE_DASHBOARD + memory snapshot
+   - Scheda di stato: `<repo>/_session/status.yaml` se esiste, altrimenti `hub/_status/<slug>.yaml` (skill `end` §0-ter, ADR-051)
    - Commit atomic (LL-Empire-018) — file specifici, mai `git add -A`
    - **GATE (LL-Empire-024):** `git status` clean su CMD Windows PRIMA di procedere
    - Push delegato Luke (V1 parity) + V6 backup se prossima sessione destructive

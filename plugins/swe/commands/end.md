@@ -145,6 +145,10 @@ in `skills/end/SKILL.md`. Riferimento completo body: vedi SKILL.md.
    `audit/session-log/SESSION_LOG_S<a>-S<b>.md` lasciando le ultime 15 sessioni; il blocco resta nel vivo;
    ricomposizione con **SHA-256 identico** all'originale, altrimenti STOP e ripristino. Sostituisce la CI di archiviazione.
 
+1-bis.1. **Scheda di stato** (ADR-051 — skill `end` §0-ter): se esiste `<repo>/_session/status.yaml` si aggiorna quella, entra nel
+   manifest e nell'Hub non si scrive nulla; altrimenti `hub/_status/<slug>.yaml` come prima. Esiti delle note ricevute, nelle
+   scrivanie convertite: una riga in `<repo>/_session/ESITI_NOTE.md`.
+
 1-ter. **GATE `session-gate --mode=close`** (S209, D13 — skill `end` §1.2, FAIL-CLOSED), DOPO log + blocco (+ rotazione)
    e PRIMA del manifest:
    `node ${CLAUDE_PLUGIN_ROOT}/assets/session/session-gate.mjs --mode=close --root=<radice SteelWolf_Empire> --slug=<slug> --session=S<n>`

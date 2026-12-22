@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  run-publish-tests.ps1 v0.4 - test T1-T9 + T11 del publisher + T12/T13 gate win32 swe-publish.ps1 v2 su fixture git REALI in %TEMP% (S210/S211, D13 Empire-wide).
+  run-publish-tests.ps1 v0.5 - test T1-T9 + T11 + T14/T15 (scheda e consegna, S233) del publisher + T12/T13 gate win32 swe-publish.ps1 v2 su fixture git REALI in %TEMP% (S210/S211, D13 Empire-wide).
 .DESCRIPTION
   Crea in $env:TEMP una finta radice SteelWolf_Empire (index minimo), un repo bare "origin", un clone "repo" (il progetto) e un
   secondo clone "bot" (che simula il rollup). Poi invoca il publisher con -Root e -Yes e confronta exit code, ls-remote, ricevute.
@@ -96,7 +96,7 @@ function Sw-Manifest([string]$repo, [string]$name, [string[]]$lines) {
 function Sw-Remote([hashtable]$F) { return ((Sw-Git $F.repo @('ls-remote', 'origin', ('refs/heads/' + $F.branch)) | Select-Object -First 1) -split '\s+' | Select-Object -First 1) }
 function Sw-Head([hashtable]$F) { return (Sw-Git $F.repo @('rev-parse', 'HEAD') | Select-Object -First 1) }
 
-Write-Host ("run-publish-tests v0.4 | publisher " + $Publisher + " | artefatti in " + $T) -ForegroundColor Cyan
+Write-Host ("run-publish-tests v0.5 | publisher " + $Publisher + " | artefatti in " + $T) -ForegroundColor Cyan
 
 # --- T1: DryRun con una modifica reale -> exit 0, stage vuoto, nessun commit
 $F = Sw-Fixture 't1'
@@ -152,7 +152,7 @@ $okRemote = ((Sw-Remote $F9) -eq (Sw-Head $F9))
 $noRec = -not (Test-Path (Join-Path $F9.repo '_session\receipts\p-test_S45_CLOSE.json'))
 Sw-Check (($r.code -eq 0) -and ($r.out -match 'nessuna ricevuta') -and $okRemote -and $noRec) 'T9' '-Kind work: pubblicato, ls-remote = HEAD, nessuna ricevuta' ("exit=" + $r.code + " remote=head=" + $okRemote)
 
-# --- T8: -Kind close con il bot avanti di 1 commit -> merge, push, ricevuta tool 2.0.x, SECONDO commit con la sola ricevuta, ls-remote = HEAD2
+# --- T8: -Kind close con il bot avanti di 1 commit -> merge, push, ricevuta tool 2.1.x, SECONDO commit con la sola ricevuta, ls-remote = HEAD2
 $F8 = Sw-Fixture 't8'
 Set-Content (Join-Path $F8.bot 'STATE.md') 'rollup' -Encoding Ascii
 Sw-Git $F8.bot @('add', 'STATE.md') | Out-Null
@@ -169,7 +169,7 @@ $lastFiles = @(Sw-Git $F8.repo @('show', '--name-only', '--format=', 'HEAD'))
 $tracked = $true; try { Sw-Git $F8.repo @('ls-files', '--error-unmatch', '--', '_session/receipts/p-test_S45_CLOSE.json') | Out-Null } catch { $tracked = $false }
 $anc = $true; if ($rec) { try { Sw-Git $F8.repo @('merge-base', '--is-ancestor', $rec.head, 'HEAD') | Out-Null } catch { $anc = $false } } else { $anc = $false }
 $hasBot = (Test-Path (Join-Path $F8.repo 'STATE.md'))
-$ok8 = ($r.code -eq 0) -and ($null -ne $rec) -and ($rec.kind -eq 'session-close') -and ($rec.head -eq $rec.remote) -and ($rec.tool -like 'swe-publish.ps1 2.0.*') -and ($rec.manifest -eq '_session/publish/S45-close.files.txt') -and ($last -eq 'DOCS(s45): ricevuta di pubblicazione S45') -and ($lastFiles.Count -eq 1) -and ($lastFiles[0] -eq '_session/receipts/p-test_S45_CLOSE.json') -and $tracked -and $anc -and ((Sw-Remote $F8) -eq $head2) -and $hasBot -and ($r.out -match 'PUBBLICATA ANCHE LA RICEVUTA')
+$ok8 = ($r.code -eq 0) -and ($null -ne $rec) -and ($rec.kind -eq 'session-close') -and ($rec.head -eq $rec.remote) -and ($rec.tool -like 'swe-publish.ps1 2.1.*') -and ($rec.manifest -eq '_session/publish/S45-close.files.txt') -and ($last -eq 'DOCS(s45): ricevuta di pubblicazione S45') -and ($lastFiles.Count -eq 1) -and ($lastFiles[0] -eq '_session/receipts/p-test_S45_CLOSE.json') -and $tracked -and $anc -and ((Sw-Remote $F8) -eq $head2) -and $hasBot -and ($r.out -match 'PUBBLICATA ANCHE LA RICEVUTA')
 Sw-Check $ok8 'T8' '-Kind close con bot avanti: merge, push, ricevuta v2, secondo commit = sola ricevuta, tracciata, head antenato, ls-remote = HEAD2' ("exit=" + $r.code + " rec=" + ($null -ne $rec) + " last='" + $last + "' files=" + $lastFiles.Count + " tracked=" + $tracked + " ancestor=" + $anc + " bot=" + $hasBot)
 if (-not $ok8) { Write-Host $r.out }
 
@@ -204,6 +204,59 @@ $last11 = (Sw-Git $F11.repo @('log', '-1', '--format=%s') | Select-Object -First
 $ok11 = ($r.code -eq 2) -and ($r.out -match 'PARZIALE') -and ($null -ne $rec11) -and ($rec11.head -eq $remote11) -and ($head11 -ne $remote11) -and ($last11 -eq 'DOCS(s45): ricevuta di pubblicazione S45')
 Sw-Check $ok11 'T11' 'secondo push bloccato: exit 2, PARZIALE, ricevuta committata solo in locale, remoto fermo alla chiusura (head ricevuta = ls-remote != HEAD)' ("exit=" + $r.code + " rec=" + ($null -ne $rec11) + " remote=" + $remote11.Substring(0, 7) + " head=" + $head11.Substring(0, 7) + " last='" + $last11 + "'")
 if (-not $ok11) { Write-Host $r.out }
+
+# --- T14/T15 (S233, ADR-051): scheda di stato di casa e consegna all'Hub.
+$nodeOk = $null -ne (Get-Command node -ErrorAction SilentlyContinue)
+$racOk = Test-Path (Join-Path (Split-Path -Parent $Publisher) 'sw-raccolta.mjs')
+if (-not $nodeOk -or -not $racOk) {
+  Write-Host ("SKIP  T14/T15  consegna: node=" + $nodeOk + " sw-raccolta=" + $racOk) -ForegroundColor Yellow
+} else {
+$F14 = Sw-Fixture 't14'
+Set-Content (Join-Path $F14.repo 'SESSION_LOG.md') "registro`r`nchiusura`r`n" -Encoding Ascii
+$hub15 = Join-Path $F14.root 'hub\steelwolf-empire-hub'
+$ix15 = Join-Path $hub15 '_status\_PROJECTS_INDEX.yaml'
+[System.IO.File]::AppendAllText($ix15, "  - slug: p-hub`n    repo: hub/steelwolf-empire-hub`n    session_log: SESSION_LOG.md`n    briefings: hub/steelwolf-empire-hub/SESSION_BRIEFINGS`n    session_prefix: `"`"`n    branch: dev`n    swe_writes: true`n    session_gate: enforce`n")
+$card = "project: p-test`ndesk: ST-Prova`nlast_session: S45`ndate: 2026-01-02`nstatus: green`ndone: [prova]`nnext: `"S46: avanti`"`n"
+[System.IO.File]::WriteAllText((Join-Path $F14.repo '_session\status.yaml'), $card, (New-Object System.Text.UTF8Encoding($false)))
+$h14 = Sw-Remote $F14
+$a14 = @('-Root', $F14.root, '-Slug', 'p-test', '-Session', 'S45', '-Message', 'DOCS(s45): chiusura D6 - prova scheda', '-Yes')
+$m14 = Sw-Manifest $F14.repo 'S45-close.files.txt' @('SESSION_LOG.md', '_session/publish/S45-close.files.txt')
+$r = Sw-Run ($a14 + @('-Kind', 'close', '-Manifest', $m14))
+$st14 = @(Sw-Git $F14.repo @('diff', '--cached', '--name-only') | Where-Object { $_ })
+Sw-Check (($r.code -eq 2) -and ($r.out -match '_session/status\.yaml esiste ma non e') -and ((Sw-Remote $F14) -eq $h14) -and ($st14.Count -eq 0)) 'T14a' 'chiusura con la scheda fuori dal manifest: STOP, niente pubblicato, stage vuoto' ("exit=" + $r.code + " stage=" + $st14.Count)
+$m14 = Sw-Manifest $F14.repo 'S45-close.files.txt' @('SESSION_LOG.md', '_session/status.yaml', '_session/publish/S45-close.files.txt')
+$r = Sw-Run ($a14 + @('-Kind', 'close', '-Manifest', $m14))
+$rp14 = Join-Path $F14.repo '_session\receipts\p-test_S45_CLOSE.json'
+$ok14 = $false
+if (Test-Path $rp14) { $rec14 = Get-Content $rp14 -Raw | ConvertFrom-Json; $ok14 = (@(Sw-Git $F14.repo @('ls-tree', '--name-only', $rec14.head, '--', '_session/status.yaml')) -contains '_session/status.yaml') }
+# qui l'Hub finto e' nell'index ma non e' un repository git: la chiusura deve restare valida e la consegna in sospeso
+Sw-Check (($r.code -eq 0) -and $ok14 -and ($r.out -match 'PUBBLICATA ANCHE LA RICEVUTA') -and ($r.out -match 'CONSEGNA IN SOSPESO') -and ($r.out -notmatch 'PARZIALE') -and ($r.out -match '--deliver --slug=p-test --session=S45 --head=[0-9a-f]{40}') -and ($r.out -match 'nessun repository git')) 'T14b' 'Hub irraggiungibile: chiusura valida (exit 0), scheda nel commit certificato, consegna in sospeso col comando per ripeterla' ("exit=" + $r.code)
+if ($r.code -ne 0) { Write-Host $r.out }
+
+# T15: Hub = clone vero con lavoro a meta'. La consegna arriva su origin e la cartella dell'Hub non cambia.
+$ob15 = Join-Path (Join-Path $T 't14') 'hub-origin.git'
+Sw-Git $T @('init', '--bare', '-q', '--initial-branch=dev', $ob15) | Out-Null
+Sw-Git $hub15 @('init', '-q', '--initial-branch=dev') | Out-Null
+foreach ($kv in @(@('user.name', 'test'), @('user.email', 'test@test'))) { Sw-Git $hub15 (@('config') + $kv) | Out-Null }
+Sw-Git $hub15 @('remote', 'add', 'origin', $ob15) | Out-Null
+Sw-Git $hub15 @('add', '_status') | Out-Null
+Sw-Git $hub15 @('commit', '-q', '-m', 'hub') | Out-Null
+Sw-Git $hub15 @('push', '-q', '-u', 'origin', 'dev') | Out-Null
+Set-Content (Join-Path $hub15 'a-meta.md') 'nuovo' -Encoding Ascii
+Set-Content (Join-Path $hub15 'stage.md') 'in stage' -Encoding Ascii
+Sw-Git $hub15 @('add', 'stage.md') | Out-Null
+$foto15 = { (@(Sw-Git $hub15 @('status', '--porcelain')) + @(Sw-Git $hub15 @('rev-parse', 'HEAD')) + @(Sw-Git $hub15 @('ls-files', '-s'))) -join '|' }
+$prima15 = & $foto15
+Set-Content (Join-Path $F14.repo 'SESSION_LOG.md') "registro`r`nchiusura S46`r`n" -Encoding Ascii
+[System.IO.File]::WriteAllText((Join-Path $F14.repo '_session\status.yaml'), $card.Replace('S46: avanti', 'S47: avanti').Replace('last_session: S45', 'last_session: S46'), (New-Object System.Text.UTF8Encoding($false)))
+$m15 = Sw-Manifest $F14.repo 'S46-close.files.txt' @('SESSION_LOG.md', '_session/status.yaml', '_session/publish/S46-close.files.txt')
+$r = Sw-Run @('-Root', $F14.root, '-Slug', 'p-test', '-Session', 'S46', '-Kind', 'close', '-Manifest', $m15, '-Message', 'DOCS(s46): chiusura D6 - prova consegna', '-Yes')
+$log15 = @(Sw-Git $ob15 @('log', '-1', '--format=%s', '--name-only', 'dev') | Where-Object { $_ })
+$y15 = ''; try { $y15 = (Sw-Git $ob15 @('show', 'dev:_status/p-test.yaml')) -join "`n" } catch { $y15 = '' }
+Sw-Check (($r.code -eq 0) -and ($r.out -match "SCHEDA CONSEGNATA ALL'HUB: p-test S46") -and ($log15.Count -eq 2) -and ($log15[0] -like 'STATUS(p-test S46): *') -and ($log15[1] -eq '_status/p-test.yaml') -and ($y15 -match 'last_session: S46')) 'T15a' 'chiusura S46: la scheda arriva su origin dell''Hub con un commit che tocca solo quel file' ("exit=" + $r.code + " log='" + ($log15 -join ' | ') + "'")
+if ($y15 -eq '') { Write-Host $r.out }
+Sw-Check ((& $foto15) -ceq $prima15) 'T15b' 'Hub con lavoro a meta'': cartella, stage e HEAD identici prima e dopo' ''
+}
 
 # --- T12/T13: gate patchato (drafts/gate) su win32 - integrazione publisher -> --mode=receipt, poi suite run-tests.mjs con --runs
 # Posizione: dentro il plugin (assets/session/tests/publish) il gate e' gia' in ..\.. ; nei drafts dell'Hub e' in .\gate + plugin 6 livelli sopra
@@ -251,7 +304,8 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $ErrorActionPreference = 'Stop'
   $oo = ($o -join "`n")
   Sw-Check (($c -eq 2) -and ($oo -match 'NOT_PUBLISHED S45') -and ($oo -match 'NON committata')) 'T12b' 'win32: ricevuta coerente ma untracked -> NOT_PUBLISHED "non committata" (F2)' ("exit=" + $c)
-  # T13: suite completa del gate su win32 con --runs (attesi 60 PASS / 0 FAIL / 2 SKIP; i 2 SKIP sono i casi [LIVE])
+  # T13: suite completa del gate su win32 con --runs: 266 casi, 0 FAIL. SKIP ammessi al massimo 6: i 4 [LIVE] (T1, T2, GP10, GP14),
+  # HS15 senza permesso di creare collegamenti, RA5 senza PyYAML. Prima pretendeva 60 PASS, fermo alla 1.18.0.
   $runs = Join-Path $T 'gate-runs'
   New-Item -ItemType Directory -Path $runs -Force | Out-Null
   $ErrorActionPreference = 'Continue'
@@ -259,7 +313,8 @@ if (-not $nodeOk -or -not (Test-Path (Join-Path $GateDrafts 'session-gate.mjs'))
   $c = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
   $res = ($o | Where-Object { $_ -match '^RISULTATO' } | Select-Object -First 1)
-  Sw-Check (($c -eq 0) -and ($res -match '60 PASS / 0 FAIL / 2 SKIP')) 'T13' 'suite gate completa su win32 (--runs): 60 PASS / 0 FAIL / 2 SKIP' ("exit=" + $c + " " + $res)
+  Sw-Check (($c -eq 0) -and ($res -match '(\d+) PASS / 0 FAIL / (\d+) SKIP su 266') -and ([int]$Matches[2] -le 6)) 'T13' 'suite gate completa su win32 (--runs): 266 casi, 0 FAIL, al massimo 6 SKIP dichiarati' ("exit=" + $c + " " + $res)
+  if (-not $res) { Write-Host 'batteria interrotta, ultime righe:'; $o | Select-Object -Last 15 | ForEach-Object { Write-Host ("  " + $_) } }
   if ($c -ne 0) { $o | Where-Object { $_ -match '^FAIL' -or $_ -match 'MANCANO|VIETATI|ERRORE' } | ForEach-Object { Write-Host $_ } }
 }
 

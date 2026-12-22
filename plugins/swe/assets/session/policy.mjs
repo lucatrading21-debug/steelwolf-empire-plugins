@@ -4,7 +4,7 @@
  * hold-migration progetto ATTIVO e NON migrato -> nuova apertura VIETATA finche' non si chiude
  *                (la chiusura scrive il blocco e porta il progetto a enforce)
  * campo ASSENTE => hold-migration. Il default e' il piu' restrittivo, mai il piu' permissivo. */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 export const POLICIES = ["enforce", "bootstrap", "hold-migration"];
 /* S226 (rinomina TA -> ST, decisione owner): `formerly` elenca gli slug PRECEDENTI di un progetto rinominato, ognuno
@@ -92,3 +92,31 @@ export function resolveProject(root, slug, indexPath) {
     registry: resolve(join(root, p.repo, p.session_log)),
     briefings: resolve(join(root, p.briefings)), indexPath: resolve(idx) };
 }
+/* Regole per riconoscere le ricevute di un progetto, nomi precedenti compresi (S226). Estratte dal gate in S233 (ADR-051)
+ * senza cambiarle: le usa anche la raccolta. La spiegazione sta nel gate. */
+export function receiptRules(P) {
+  const FORMER = P.formerly || [];
+  const NAMES = [P.slug, ...FORMER.map(f => f.name)].map(x => x.toLowerCase());
+  const isMine = (proj) => typeof proj === "string" && NAMES.includes(proj.toLowerCase());
+  const closeHits = (dir, S) => (existsSync(dir) ? readdirSync(dir) : [])
+    .filter(n => NAMES.some(k => n.toLowerCase() === `${k}_${S}_close.json`.toLowerCase()));
+  const nameOf = (file, S) => file.slice(0, file.length - `_${S}_CLOSE.json`.length).toLowerCase();
+  const numOf = (S) => { const m = String(S).match(/(\d+)$/); return m ? parseInt(m[1], 10) : NaN; };
+  /* null = valida; stringa = motivo del rifiuto */
+  const closeOk = (file, S, project) => {
+    const fn = nameOf(file, S);
+    if (fn === P.slug.toLowerCase()) return project === P.slug ? null : `project "${project}", atteso "${P.slug}"`;
+    const f = FORMER.find(x => x.name.toLowerCase() === fn);
+    if (!f) return `nome "${fn}" non dichiarato`;
+    if (project !== f.name) return `project "${project}", atteso "${f.name}" (nome precedente dichiarato in formerly, coerente col nome del file)`;
+    if (!(numOf(S) <= f.until)) return `ricevuta col nome precedente "${f.name}" per ${S}, oltre il limite formerly ${f.name}@${P.prefix}${f.until}: dopo la rinomina le chiusure si pubblicano col nome nuovo`;
+    return null;
+  };
+  return { NAMES, isMine, closeHits, nameOf, numOf, closeOk };
+}
+/* S233: nella VM di Claude la stessa cartella del PC e' montata in /sessions/<id>/mnt/, con un id nuovo a ogni chat. Un receipt
+ * di apertura scritto in una chat e letto in un'altra indica quindi lo stesso file con un percorso diverso. Si ignora SOLO
+ * quell'id; ogni altra differenza resta una differenza. Usata per l'esito informativo OPEN, mai per --mode=verify. */
+const VM_MOUNT = /^\/sessions\/[^/]+\/mnt\//;
+export const sameLocation = (a, b) => typeof a === "string" && typeof b === "string" &&
+  (a === b || (VM_MOUNT.test(a) && VM_MOUNT.test(b) && a.replace(VM_MOUNT, "") === b.replace(VM_MOUNT, "")));
