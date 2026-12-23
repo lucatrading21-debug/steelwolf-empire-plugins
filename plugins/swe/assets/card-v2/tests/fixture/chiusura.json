@@ -1,0 +1,533 @@
+{
+ "id": "predator-S234",
+ "conferma": {
+  "esito": "SUPERATA",
+  "perche": [
+   "manca la copia di cio' che era sullo schermo"
+  ]
+ },
+ "generato": "2026-12-23T13:08:06.776Z",
+ "sessione": "S234",
+ "prossima": "S235",
+ "promessa": "2026-12-23T10:02:33.850Z",
+ "nota": "Le tue scelte sono delle 11:02, prima che esistesse la copia di controllo.",
+ "notaFinale": "S234 ha costruito la card nuova e l'ha usata per chiudere davvero.\n\nDa sapere in S235:\n1. La card nuova si usa accanto a quella ufficiale. Il plugin mostra ancora la vecchia.\n2. Il traguardo di Luke: swe:start e swe:end con la card nuova qui e in tutti i progetti ST. L'altro Empire usa la stessa card, dalla sua scrivania e con i suoi dati.\n3. Prima del plugin serve un'altra rilettura del revisore del codice.\n4. ST-Trader aspetta la risposta alle sue 7 note.\n5. La sentinella funziona: giro automatico riuscito alle 12:57 con il PC in carica.",
+ "promesse": [
+  {
+   "id": "card",
+   "gruppo": "Priorità",
+   "t": "Card nuova di SteelWolf",
+   "esito": "non",
+   "motivo": "Mancano le due sessioni di prova e l'ingresso nel plugin, qui, nei progetti ST.",
+   "nota": "Aprire S235 con la card nuova accanto a quella ufficiale. Contare la chiusura di S234 come primo uso vero. Prima del plugin: altra rilettura del revisore e il tuo sì.",
+   "prova": [
+    {
+     "t": "registro 401",
+     "ok": true
+    },
+    {
+     "t": "commit 18aa947, index.html",
+     "ok": true
+    },
+    {
+     "t": "detto da Luke alle 11:39",
+     "ok": true,
+     "solo": true
+    }
+   ],
+   "passi": [
+    {
+     "t": "Prova delle note sul tuo account",
+     "ok": true
+    },
+    {
+     "t": "Prototipo con dati veri",
+     "ok": true
+    },
+    {
+     "t": "Le tue correzioni",
+     "ok": true
+    },
+    {
+     "t": "Il tuo sì a togliere il blocco sulla card",
+     "ok": false
+    },
+    {
+     "t": "Versione nel plugin swe",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "forge",
+   "gruppo": "Priorità",
+   "t": "ST-Forge, indicatori e strategie",
+   "esito": "non",
+   "motivo": "Scelti nome, documenti e prima piattaforma. La scrivania si crea dopo la card.",
+   "nota": "Scrivere le regole: confini con IronX e Strategy Lab, licenze dei documenti. Poi tu crei repository privato e progetto.",
+   "prova": [
+    {
+     "t": "registro 401",
+     "ok": true
+    }
+   ],
+   "passi": [
+    {
+     "t": "Scelta dei documenti",
+     "ok": true
+    },
+    {
+     "t": "ADR con confini e licenze",
+     "ok": false
+    },
+    {
+     "t": "Repository privato e progetto",
+     "ok": false
+    },
+    {
+     "t": "Prima sessione",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "note",
+   "gruppo": "Priorità",
+   "t": "Esiti dell'Hub e 7 note di ST-Trader",
+   "esito": "non",
+   "motivo": "Non ancora cominciata.",
+   "nota": "Scrivere il file degli esiti e rispondere alle 7 note di ST-Trader, poi alle 5 vecchie del Journal.",
+   "prova": [],
+   "passi": [
+    {
+     "t": "File degli esiti dell'Hub",
+     "ok": false
+    },
+    {
+     "t": "Risposta alle 7 note",
+     "ok": false
+    },
+    {
+     "t": "Le 5 note vecchie del Journal",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "conv",
+   "gruppo": "Priorità",
+   "t": "Chiusura autonoma per Lab e Observatory",
+   "esito": "rinviato",
+   "motivo": "Il Lab aspetta i tuoi test Sim, Observatory la misura che finisce il 28/12.",
+   "nota": "Aspettare i tuoi test Sim per il Lab. Dal 28/12 raccogliere la misura di Observatory e poi convertirla.",
+   "prova": [],
+   "passi": [
+    {
+     "t": "I tuoi test Sim per il Lab",
+     "ok": false
+    },
+    {
+     "t": "Conversione del Lab",
+     "ok": false
+    },
+    {
+     "t": "Observatory dal 28/12",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "gruppo": "Priorità",
+   "t": "Journal, 222 file da dividere",
+   "esito": "non",
+   "motivo": "Non ancora cominciata.",
+   "nota": "Preparare l'elenco dei 222 file per cartella e proporti una scelta. Il lotto lo fa la scrivania del Journal.",
+   "prova": [],
+   "passi": [
+    {
+     "t": "Elenco per cartella",
+     "ok": false
+    },
+    {
+     "t": "La tua scelta",
+     "ok": false
+    },
+    {
+     "t": "Lotto dalla scrivania del Journal",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "gruppo": "Priorità",
+   "t": "Altre conversioni e lavori piccoli",
+   "esito": "non",
+   "motivo": "Non ancora cominciata.",
+   "nota": "Cominciare dalla ricerca True Day in biblioteca. ST-Knowledge: ricollegare la cartella quando si converte.",
+   "prova": [],
+   "passi": [
+    {
+     "t": "Ricerca True Day in biblioteca",
+     "ok": false
+    },
+    {
+     "t": "Knowledge, Academy, Analyst e Journal",
+     "ok": false
+    },
+    {
+     "t": "Voci tecniche",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "id": "dec-blocco",
+   "gruppo": "Decisione",
+   "t": "Quando si toglie il blocco sulla card (S166)? Dopo due sessioni di prova",
+   "esito": "rinviato",
+   "motivo": "Servono due sessioni di prova: S235 e S236.",
+   "nota": "Togliere il blocco dopo due sessioni di prova, S235 e S236, e il tuo sì.",
+   "prova": []
+  },
+  {
+   "id": "dec-casa",
+   "gruppo": "Decisione",
+   "t": "Dove vive la card nuova? In una pagina privata",
+   "esito": "fatto",
+   "motivo": "",
+   "nota": "",
+   "prova": [
+    {
+     "t": "commit 18aa947, index.html",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "dec-corsia",
+   "gruppo": "Decisione",
+   "t": "La roadmap è ferma a S226: Riscrivila con l'ordine di oggi",
+   "esito": "fatto",
+   "motivo": "",
+   "nota": "",
+   "prova": [
+    {
+     "t": "commit 18aa947, EMPIRE_OPEN_ITEMS.md",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "dec-docs",
+   "gruppo": "Decisione",
+   "t": "Quali documenti di studio vanno in ST-Forge? I nostri, e i 135 uno a uno",
+   "esito": "rinviato",
+   "motivo": "Decisione registrata in L11.97: si applica quando nasce ST-Forge.",
+   "nota": "Copiare i nostri documenti quando nasce ST-Forge. I 135 dubbi si guardano uno a uno con te.",
+   "prova": []
+  },
+  {
+   "id": "dec-fine",
+   "gruppo": "Decisione",
+   "t": "Come si presenta la chiusura con swe:end? Stessa pagina, vista di chiusura",
+   "esito": "fatto",
+   "motivo": "",
+   "nota": "",
+   "prova": [
+    {
+     "t": "commit 24df386, chiusura.mjs",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "dec-giro",
+   "gruppo": "Decisione",
+   "t": "In che ordine la card arriva nelle scrivanie ST? Hub, ST-Trader, poi le altre",
+   "esito": "rinviato",
+   "motivo": "Si applica quando la card entra nel plugin.",
+   "nota": "Prima l'Hub, poi ST-Trader, poi gli altri progetti ST, classici e nuovi.",
+   "prova": []
+  },
+  {
+   "id": "dec-prima",
+   "gruppo": "Decisione",
+   "t": "Da quale piattaforma parte ST-Forge? TradingView",
+   "esito": "rinviato",
+   "motivo": "Decisione registrata in L11.97: si applica quando nasce ST-Forge.",
+   "nota": "Partire dagli indicatori per TradingView.",
+   "prova": []
+  },
+  {
+   "id": "dec-regola",
+   "gruppo": "Decisione",
+   "t": "Checklist e roadmap aggiornate a ogni chiusura: come? Regola e controllo in chiusura",
+   "esito": "rinviato",
+   "motivo": "Tocca il plugin: lotto 4, con un GO a parte.",
+   "nota": "Scrivere la regola nel nucleo comune e il controllo in swe:end. Lotto 4, con un GO a parte.",
+   "prova": []
+  },
+  {
+   "id": "dec-sost",
+   "gruppo": "Decisione",
+   "t": "L11.39 e L11.48, sostituite ma ancora aperte: Chiudile come sostituite",
+   "esito": "fatto",
+   "motivo": "",
+   "nota": "",
+   "prova": [
+    {
+     "t": "commit 18aa947, EMPIRE_OPEN_ITEMS.md",
+     "ok": true
+    },
+    {
+     "t": "checklist: 2 voci sostituite",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "dec-spunte",
+   "gruppo": "Decisione",
+   "t": "Le 11 voci finite ma mai spuntate: Verifica il commit, poi spunta",
+   "esito": "fatto",
+   "motivo": "Dieci spuntate. L11.4 resta aperta: mancano le cartelle collegate.",
+   "nota": "",
+   "prova": [
+    {
+     "t": "commit 18aa947, EMPIRE_OPEN_ITEMS.md",
+     "ok": true
+    },
+    {
+     "t": "checklist: 10 voci fatte",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "voce-L11-98",
+   "gruppo": "Voce",
+   "t": "L11.98 Checklist e roadmap vive in ogni scrivania (decisione di Luke 22/12, nota di ST-Trader)",
+   "esito": "rinviato",
+   "motivo": "Regola scelta. Va nel plugin con il lotto 4.",
+   "nota": "Farla insieme al lotto 4.",
+   "prova": []
+  },
+  {
+   "id": "voce-L11-62",
+   "gruppo": "Voce",
+   "t": "L11.62 Sorgente degli avvisi di avvio che ordinano \"apertura standard\" e git pull nei thread SteelWolf",
+   "esito": "non",
+   "motivo": "Visto di nuovo oggi. La correzione non è cominciata.",
+   "nota": "Trovare da dove parte l'avviso dell'altro Empire e proporti la correzione prima di toccare qualcosa.",
+   "prova": []
+  },
+  {
+   "id": "voce-L11-95",
+   "gruppo": "Voce",
+   "t": "L11.95 desk-snapshot stampa ancora \"la chiusura si ferma\", ma da swe 1.26.1 e' solo un avviso",
+   "esito": "rinviato",
+   "motivo": "Correzione piccola: entra nel lotto del plugin.",
+   "nota": "Metterla nello stesso aggiornamento del plugin.",
+   "prova": []
+  }
+ ],
+ "extra": [
+  {
+   "id": "extra-0",
+   "gruppo": "In più",
+   "t": "Lotto 1: apertura, pilota e studio di ST-Forge",
+   "motivo": "Pubblicato alle 10:39.",
+   "esito": "extra",
+   "prova": [
+    {
+     "t": "commit af1b33b, L11.97_STUDIO_SCRIVANIA_INDICATORI_v0.1.md",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "extra-1",
+   "gruppo": "In più",
+   "t": "Lotto 2: checklist, roadmap, decisioni e prototipo",
+   "motivo": "Pubblicato alle 11:59.",
+   "esito": "extra",
+   "prova": [
+    {
+     "t": "commit 18aa947, EMPIRE_OPEN_ITEMS.md",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "extra-2",
+   "gruppo": "In più",
+   "t": "Lotto 3: vista di chiusura e base per tutte le scrivanie",
+   "motivo": "Pubblicato alle 13:45. La card si genera da sola per cinque scrivanie.",
+   "esito": "extra",
+   "prova": [
+    {
+     "t": "commit 24df386, prepara-scrivania.mjs",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "extra-3",
+   "gruppo": "In più",
+   "t": "Pilota di ST-Trader verificato e sentinella rilanciata",
+   "motivo": "",
+   "esito": "extra",
+   "prova": [
+    {
+     "t": "registro 393",
+     "ok": true
+    },
+    {
+     "t": "registro 394",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "extra-4",
+   "gruppo": "In più",
+   "t": "Premortem e quattro riletture dei revisori",
+   "motivo": "",
+   "esito": "extra",
+   "prova": [
+    {
+     "t": "registro 399",
+     "ok": true
+    },
+    {
+     "t": "registro 400",
+     "ok": true
+    },
+    {
+     "t": "registro 403",
+     "ok": true
+    },
+    {
+     "t": "registro 404",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "documenti": [
+  {
+   "id": "doc-SESSION_LOG-md",
+   "nome": "Diario delle sessioni",
+   "file": "SESSION_LOG.md",
+   "cosa": "La voce di S234 e il numero della prossima sessione, S235.",
+   "tipo": "obbligatorio",
+   "ultimo": "2026-12-22T20:45:08+01:00"
+  },
+  {
+   "id": "doc-_status-predator-yaml",
+   "nome": "Scheda di stato dell'Hub",
+   "file": "_status/predator.yaml",
+   "cosa": "S234 come ultima sessione chiusa, i tre lotti e cosa resta aperto.",
+   "tipo": "obbligatorio",
+   "ultimo": "2026-12-22T20:45:08+01:00"
+  },
+  {
+   "id": "doc-EMPIRE_OPEN_ITEMS-md",
+   "nome": "Checklist e roadmap",
+   "file": "EMPIRE_OPEN_ITEMS.md",
+   "cosa": "Card nuova: il traguardo che hai detto oggi. Sentinella: il giro automatico riuscito. Roadmap e conteggi ricontrollati.",
+   "tipo": "obbligatorio",
+   "ultimo": "2026-12-23T13:45:21+01:00"
+  },
+  {
+   "id": "doc-EMPIRE_WORKLOG-md",
+   "nome": "Registro delle decisioni",
+   "file": "EMPIRE_WORKLOG.md",
+   "cosa": "La tua decisione su swe:start e swe:end, l'esito della sentinella e la chiusura.",
+   "tipo": "obbligatorio",
+   "ultimo": "2026-12-23T13:45:21+01:00"
+  },
+  {
+   "id": "doc-SESSION_BRIEFINGS-S235_OPEN-md",
+   "nome": "Preparazione di S235",
+   "file": "SESSION_BRIEFINGS/S235_OPEN.md",
+   "cosa": "Priorità e istruzioni prese dalle tue scelte qui sopra.",
+   "tipo": "obbligatorio",
+   "ultimo": null
+  },
+  {
+   "id": "doc-audit-closures-S234-card-v2-prototipo-card-json",
+   "nome": "Dati della card",
+   "file": "audit/closures/S234/card-v2-prototipo/card.json",
+   "cosa": "Lo stato finale di S234, con questa chiusura.",
+   "tipo": "obbligatorio",
+   "ultimo": "2026-12-23T13:45:21+01:00"
+  },
+  {
+   "id": "doc-_session-publish-S234-close-files-txt",
+   "nome": "Elenco dei file da pubblicare",
+   "file": "_session/publish/S234-close.files.txt",
+   "cosa": "Solo i documenti scritti in chiusura.",
+   "tipo": "obbligatorio",
+   "ultimo": null
+  },
+  {
+   "id": "doc-LESSONS_LEARNED-md",
+   "nome": "Lezioni imparate",
+   "file": "LESSONS_LEARNED.md",
+   "cosa": "Una lezione: dopo ogni correzione serve una rilettura indipendente. Oggi ogni giro ha trovato guasti nuovi, anche nati dalle correzioni.",
+   "tipo": "consigliato",
+   "ultimo": "2026-12-12T15:47:17+01:00"
+  },
+  {
+   "id": "doc-EMPIRE_DASHBOARD-md",
+   "nome": "Cruscotto dell'Empire",
+   "file": "EMPIRE_DASHBOARD.md",
+   "cosa": "Si aggiorna quando cambia lo stato generale dell'Empire. Oggi non è cambiato.",
+   "tipo": "non serve",
+   "ultimo": "2026-12-21T19:38:27+00:00"
+  }
+ ],
+ "toccati": 23,
+ "campi": [
+  {
+   "n": "PC e GitHub",
+   "v": "Allineati a 24df386",
+   "ok": true
+  },
+  {
+   "n": "Tipo di sessione",
+   "v": "B, sviluppo e documenti"
+  },
+  {
+   "n": "Sentinella",
+   "v": "Giro automatico riuscito alle 12:57",
+   "ok": true
+  },
+  {
+   "n": "Scoperto",
+   "v": "La card deve ricordare cosa avevi davanti quando confermi, altrimenti una conferma vecchia sembra buona."
+  },
+  {
+   "n": "Bloccato",
+   "v": "Niente.",
+   "ok": true
+  },
+  {
+   "n": "Da propagare",
+   "v": "La risposta alle 7 note di ST-Trader. Va in S235.",
+   "ok": false
+  },
+  {
+   "n": "Copia di riserva",
+   "v": "Non serve: nessuna cancellazione.",
+   "ok": true
+  },
+  {
+   "n": "Prossimo passo",
+   "v": "S235: card nuova in prova, poi ST-Forge, poi le note di ST-Trader."
+  }
+ ]
+}

@@ -5,6 +5,8 @@ allowed-tools: Read Edit Write Bash Grep
 
 > **Thread di progetto con coordinatore (swe 1.25.3):** la card si mostra con `mcp__hearthbot__post_widget` (widget "show_widget"), non con `show_widget` (anche in Remote Control, dove `show_widget` c'e' ma l'owner non vede nulla); il thread non scrive note di sessione in chat, al coordinatore solo l'esito breve (regola nel contratto dei comandi).
 
+> **Card v2 (swe 1.27.0, S235):** se la voce del progetto nell'index ha `card_page`, la card e' la pagina privata: vale la sezione CARD V2 del comando, e le parti di questa skill su `render-card`, `verify-card` e `show_widget` descrivono la riserva.
+
 > Copyright © 2026 Luke SteelWolf — All Rights Reserved. See LICENSE.
 
 # EMPIRE END v1.2

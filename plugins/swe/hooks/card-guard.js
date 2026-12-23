@@ -24,6 +24,9 @@ ORDINE NON NEGOZIABILE:
   letture/misure necessarie → costruzione del modello → render → verify → show_widget
   → CONFERMA DELL'OWNER → e solo allora write / briefing / bookkeeping / recap / prosecuzione.
 
+INTERRUTTORE (S235): se la voce del progetto in _PROJECTS_INDEX.yaml ha card_page, la card e' la V2:
+  segui la sezione CARD V2 del comando al posto dei passi 1-4 qui sotto. Ordine e conferma valgono uguali.
+
 STEP 0 — prima di QUALSIASI output visibile e di QUALSIASI scrittura:
   1. Costruisci il modello JSON con lo SCOPE dentro:
      "scope": {"kind":"opening|handoff|closing","project":"<slug>","session":"S<n>"}

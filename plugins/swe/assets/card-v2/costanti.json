@@ -1,0 +1,148 @@
+{
+ "stadi": [
+  "Proposto",
+  "GO",
+  "Scritto",
+  "Pubblicato",
+  "Verificato"
+ ],
+ "aiuti": [
+  {
+   "id": "premortem",
+   "q": "Prima",
+   "n": "Premortem",
+   "a": "Immagina che il lavoro sia già fallito e cerca il perché, prima di cominciare.",
+   "es": "Prima di ogni lavoro importante.",
+   "tec": "metodo Q1-Q5 della casa",
+   "lotti": [],
+   "peso": "leggero",
+   "si": true
+  },
+  {
+   "id": "idee",
+   "q": "Prima",
+   "n": "Idee a confronto",
+   "a": "Mette a confronto più strade prima di sceglierne una.",
+   "es": "Quando le strade possibili sono più di una.",
+   "tec": "superpowers:brainstorming",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "architetto",
+   "q": "Prima",
+   "n": "Architetto",
+   "a": "Controlla che la struttura regga, resti semplice e si possa tornare indietro.",
+   "es": "Prima di cambiare come sono fatte le cose.",
+   "tec": "swe:sw-architect-reviewer",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "trader",
+   "q": "Prima",
+   "n": "Occhi da trader",
+   "a": "Guarda la proposta con gli occhi di tre trader diversi.",
+   "es": "Prima di proporre qualcosa per i trader.",
+   "tec": "lente-trader",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "ricerca",
+   "q": "Prima",
+   "n": "Ricerca approfondita",
+   "a": "Confronta molte fonti sul web e scrive un rapporto.",
+   "es": "Quando serve confrontare molte fonti.",
+   "tec": "deep-research",
+   "lotti": [],
+   "peso": "alto",
+   "si": false
+  },
+  {
+   "id": "prove",
+   "q": "Durante",
+   "n": "Prove prima del codice",
+   "a": "Scrive prima la prova da superare, poi il codice che la supera.",
+   "es": "Quando si scrive codice che protegge qualcosa.",
+   "tec": "superpowers:test-driven-development",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "guasto",
+   "q": "Durante",
+   "n": "Caccia al guasto",
+   "a": "Cerca la causa vera di un errore, invece di provare rimedi a caso.",
+   "es": "Quando qualcosa si rompe due volte.",
+   "tec": "superpowers:systematic-debugging",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "codice",
+   "q": "Dopo",
+   "n": "Revisore del codice",
+   "a": "Rilegge il codice nuovo e cerca errori prima della pubblicazione.",
+   "es": "Su ogni codice nuovo, prima di pubblicare.",
+   "tec": "swe:sw-code-reviewer",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "sicurezza",
+   "q": "Dopo",
+   "n": "Revisore di sicurezza",
+   "a": "Cerca segreti esposti, permessi troppo larghi e istruzioni arrivate da fuori.",
+   "es": "Se il lavoro tocca password, permessi o dati privati.",
+   "tec": "swe:sw-security-reviewer",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "ps",
+   "q": "Dopo",
+   "n": "Revisore PowerShell",
+   "a": "Controlla gli script di Windows prima che li lanci tu.",
+   "es": "Solo se un lotto tocca un file .ps1.",
+   "tec": "swe:sw-ps51-reviewer",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "codex",
+   "q": "Dopo",
+   "n": "Secondo parere di Codex",
+   "a": "Un'altra intelligenza artificiale rilegge il lavoro senza aver visto il nostro ragionamento.",
+   "es": "Un giro solo, sul codice che protegge.",
+   "tec": "Codex",
+   "lotti": [],
+   "peso": "alto",
+   "si": false
+  },
+  {
+   "id": "verifica",
+   "q": "Dopo",
+   "n": "Prima la prova, poi «fatto»",
+   "a": "Non dice che una cosa funziona finché non l'ha vista funzionare.",
+   "es": "Vale per ogni lotto.",
+   "tec": "superpowers:verification-before-completion",
+   "lotti": [],
+   "peso": "leggero",
+   "si": true
+  }
+ ],
+ "regole": [
+  "Un lotto, un GO. Il GO si dà in chat.",
+  "Commit e pubblicazione li fai tu con il comando.",
+  "Niente si cancella."
+ ]
+}
