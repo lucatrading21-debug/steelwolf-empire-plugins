@@ -7,6 +7,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.29.0] - swe 1.27.0 - 2026-12-23
+
+> **S235 (Hub), richiesta dell'owner:** `swe:start` e `swe:end` mostravano ancora la card vecchia, e dopo la conferma nella pagina serviva una seconda conferma in chat.
+
+### Added
+- `assets/card-v2/`: pagina privata di apertura e chiusura, generatore, controllo, lettore della conferma e le prove (`tests/run.sh`).
+- Interruttore per scrivania: campo `card_page` nell'index. Assente = card v1 come prima. Pagina non aggiornabile = card v1 di riserva.
+- Avvio automatico: la conferma nella pagina fa scattare il promemoria legato alla chat. L'avviso non e' una conferma ne' un GO: vale cio' che legge `leggi-conferma.mjs`.
+- `prepara-scrivania.mjs` vale anche per l'Hub, legge le note di apertura e il blocco facoltativo `card-v2` del briefing.
+
+### Fixed
+- Barra in alto: ripartiva a ogni clic e non mostrava la conferma. Ora si anima solo il punto nuovo (conferma, passi spuntati, avviso).
+- Lettore: toccare dopo la conferma la scelta gia' accesa la faceva risultare superata (successo in S235).
+- Rilievi dei revisori (codice FAIL con 3 bloccanti, architetto e sicurezza PASS con correzioni), tutti corretti: conferma di apertura presa per chiusura,
+  chiusura ferma dopo un'ora o un commit, pagina e lettore in disaccordo, cursore perso mentre si scrive, token Telegram non riconosciuto.
+- Terza rilettura (FAIL, 5 rilievi) corretta: lavoro in piu' contestato che si perdeva, note e voce nuova fuori dalla firma di chiusura, avviso riuscito
+  segnato come fallito, seconda pressione che cambiava l'ora della conferma, chiusura ferma se la card non era mai stata toccata.
+- Quarta rilettura (PASS con correzioni, 5 rilievi) corretta: documento non letto scambiato per card mai toccata, pulsante fermo con due schermi aperti,
+  contestazione che passava a un altro lavoro, conferma ignorata durante un avviso.
+- Avviso automatico: il servizio rifiuta il testo aggiunto da una pagina (misurato dal vivo). Ora le istruzioni stanno nel promemoria.
+- Le prove della pagina usavano i dati dell'ultima sessione e si rompevano alla sua chiusura: ora hanno dati propri.
+
 ## [marketplace 1.28.2] - swe 1.26.2 - 2026-12-22
 
 > **S233 (Hub), richiesta dell'owner:** la card di apertura di ST-Trader S6 aveva l'ora in GMT e parita', ultimo commit, LL e Tipo vuoti, e il

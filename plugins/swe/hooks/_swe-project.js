@@ -34,12 +34,13 @@ function loadProjects(empireRoot) {
   const out = []; let cur = null;
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const s = line.match(/^\s*-\s*slug:\s*([^\s#]+)/);
-    if (s) { cur = { slug: s[1].toLowerCase(), repo: null, briefings: null, session_prefix: "", desk_mount: null, swe_writes: null }; out.push(cur); continue; }
+    if (s) { cur = { slug: s[1].toLowerCase(), repo: null, briefings: null, session_prefix: "", desk_mount: null, swe_writes: null, card_page: null }; out.push(cur); continue; }
     if (!cur) continue;
     let m;
     if ((m = line.match(/^\s*repo:\s*([^\s#]+)/)))          cur.repo = (m[1] === "null") ? null : m[1];
     else if ((m = line.match(/^\s*briefings:\s*([^\s#]+)/))) cur.briefings = (m[1] === "null") ? null : m[1];
     else if ((m = line.match(/^\s*desk_mount:\s*([^\s#]+)/)))cur.desk_mount = (m[1] === "null") ? null : m[1];
+    else if ((m = line.match(/^\s*card_page:[ \t]*([^#]*)/))) cur.card_page = /^[0-9a-f-]{36}$/.test(m[1].trim()) ? m[1].trim() : "NON VALIDO";
     else if ((m = line.match(/^\s*session_prefix:\s*"([^"]*)"/))) cur.session_prefix = m[1];
     else if ((m = line.match(/^\s*swe_writes:\s*(true|false)/)))   cur.swe_writes = (m[1] === "true");
   }

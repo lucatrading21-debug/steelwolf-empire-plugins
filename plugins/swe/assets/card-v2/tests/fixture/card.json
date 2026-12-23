@@ -1,0 +1,1228 @@
+{
+ "id": "predator-S234",
+ "sessione": "S234",
+ "titolo": "Card nuova, poi ST-Forge",
+ "progetto": "Hub predator",
+ "pc": "PREDATOR",
+ "tipo": "B",
+ "aperta": "2026-12-23T02:15:00+01:00",
+ "da": "S233, chiusa e pubblicata",
+ "teServe": [
+  {
+   "id": "guarda",
+   "t": "Guarda la card",
+   "d": "Prova"
+  }
+ ],
+ "misure": [
+  {
+   "n": "Hub e GitHub",
+   "v": "Allineati a 24df386",
+   "ok": true,
+   "t": "2026-12-23T13:45:21+01:00",
+   "h": 2
+  },
+  {
+   "n": "Lavoro da pubblicare",
+   "v": "Restano i documenti di chiusura",
+   "ok": true,
+   "t": "2026-12-23T13:50:00+01:00",
+   "h": 2
+  },
+  {
+   "n": "Sentinella",
+   "v": "Giro automatico riuscito",
+   "ok": true,
+   "t": "2026-12-23T12:57:58+01:00",
+   "h": 26
+  },
+  {
+   "n": "Pilota ST-Trader",
+   "v": "Riuscito, S6 consegnata da sola",
+   "ok": true,
+   "t": "2026-12-23T02:15:46+01:00",
+   "h": 24
+  },
+  {
+   "n": "Disco C:",
+   "v": "112,7 GB liberi, oscilla",
+   "ok": false,
+   "t": "2026-12-23T02:51:59+01:00",
+   "h": 6
+  },
+  {
+   "n": "Plugin swe",
+   "v": "1.26.2 su PC e account",
+   "ok": true,
+   "t": "2026-12-23T02:10:58+01:00",
+   "h": 24
+  },
+  {
+   "n": "Salvataggio della card",
+   "v": "Funziona sul tuo account",
+   "ok": true,
+   "t": "2026-12-23T03:03:49+01:00",
+   "h": 24
+  }
+ ],
+ "priorita": [
+  {
+   "id": "card",
+   "t": "Card nuova di SteelWolf",
+   "c": "L11.96",
+   "r": "medio",
+   "perche": "La usi a ogni apertura e chiusura. Oggi è lunga e perde i testi.",
+   "passi": [
+    {
+     "t": "Prova delle note sul tuo account",
+     "chi": "tu",
+     "d": "b",
+     "fatto": true,
+     "id": "prova-delle-note-sul-tuo-acc"
+    },
+    {
+     "t": "Prototipo con dati veri",
+     "chi": "claude",
+     "d": "l",
+     "fatto": true,
+     "id": "prototipo-con-dati-veri"
+    },
+    {
+     "t": "Le tue correzioni",
+     "chi": "tu",
+     "d": "b",
+     "fatto": true,
+     "id": "le-tue-correzioni"
+    },
+    {
+     "t": "Il tuo sì a togliere il blocco sulla card",
+     "chi": "tu",
+     "d": "b",
+     "fatto": false,
+     "id": "il-tuo-si-a-togliere-il-bloc"
+    },
+    {
+     "t": "Versione nel plugin swe",
+     "chi": "claude",
+     "d": "l",
+     "fatto": false,
+     "id": "versione-nel-plugin-swe"
+    }
+   ],
+   "fine": "Prototipo approvato, prove verdi, card pubblicata.",
+   "rischio": "Serve in ogni sessione: la card attuale resta pronta finché la nuova non è approvata.",
+   "voci": [
+    "L11.96"
+   ],
+   "semplice": "La card diventa il posto dove vedi tutto e decidi, senza rileggere la chat. Quello che scrivi resta salvato.",
+   "prima": "Una card lunga, uguale ogni volta, che perde i testi.",
+   "dopo": "Dati letti dai file, decisioni già compilate, voci saltate in evidenza.",
+   "serve": "Le tue correzioni e il tuo sì.",
+   "skill": "frontend-design, swe:sw-code-reviewer",
+   "consiglio": "Usala per due sessioni accanto alla vecchia."
+  },
+  {
+   "id": "forge",
+   "t": "ST-Forge, indicatori e strategie",
+   "c": "L11.97",
+   "r": "medio",
+   "perche": "Una casa sola per TradingView, NinjaTrader e MT5, collegata a Strategy Lab.",
+   "passi": [
+    {
+     "t": "Scelta dei documenti",
+     "chi": "tu",
+     "d": "b",
+     "fatto": true,
+     "id": "scelta-dei-documenti"
+    },
+    {
+     "t": "ADR con confini e licenze",
+     "chi": "claude",
+     "d": "m",
+     "fatto": false,
+     "id": "adr-con-confini-e-licenze"
+    },
+    {
+     "t": "Repository privato e progetto",
+     "chi": "tu",
+     "d": "b",
+     "fatto": false,
+     "id": "repository-privato-e-progett"
+    },
+    {
+     "t": "Prima sessione",
+     "chi": "claude",
+     "d": "l",
+     "fatto": false,
+     "id": "prima-sessione"
+    }
+   ],
+   "fine": "Scrivania aperta e primo indicatore usabile alla seconda sessione.",
+   "rischio": "Diventare un doppione di IronX: ogni prodotto ha una casa sola.",
+   "voci": [
+    "L11.97",
+    "L11.92"
+   ],
+   "semplice": "Una fucina per creare, provare e aggiornare indicatori e strategie, con regole uguali sulle tre piattaforme.",
+   "prima": "Script sparsi fra ST-Trader e IronX.",
+   "dopo": "Un catalogo con versioni, prove e licenze chiare.",
+   "serve": "Card approvata e scelta dei documenti.",
+   "skill": "ironx-pinescript, ironx-nt8, ironx-mql5 come base da riscrivere",
+   "consiglio": "Un prodotto alla volta. Il primo è ST Session Levels."
+  },
+  {
+   "id": "note",
+   "t": "Esiti dell'Hub e 7 note di ST-Trader",
+   "c": "P1",
+   "r": "basso",
+   "perche": "Le note aspettano una risposta scritta.",
+   "passi": [
+    {
+     "t": "File degli esiti dell'Hub",
+     "chi": "claude",
+     "d": "b",
+     "fatto": false,
+     "id": "file-degli-esiti-dell-hub"
+    },
+    {
+     "t": "Risposta alle 7 note",
+     "chi": "claude",
+     "d": "m",
+     "fatto": false,
+     "id": "risposta-alle-7-note"
+    },
+    {
+     "t": "Le 5 note vecchie del Journal",
+     "chi": "claude",
+     "d": "m",
+     "fatto": false,
+     "id": "le-5-note-vecchie-del-journa"
+    }
+   ],
+   "fine": "Ogni nota ha un esito, pubblicato.",
+   "rischio": "Basso.",
+   "voci": [],
+   "semplice": "L'Hub risponde alle note delle scrivanie in un file solo.",
+   "prima": "Risposte sparse o mancanti.",
+   "dopo": "Ogni nota ha una risposta con data.",
+   "serve": "Niente.",
+   "skill": "sw-raccolta --check",
+   "consiglio": "Falla insieme alla regola su checklist e roadmap (L11.98)."
+  },
+  {
+   "id": "conv",
+   "t": "Chiusura autonoma per Lab e Observatory",
+   "c": "P2",
+   "r": "medio",
+   "perche": "Con ST-Trader ha funzionato.",
+   "passi": [
+    {
+     "t": "I tuoi test Sim per il Lab",
+     "chi": "tu",
+     "d": "m",
+     "fatto": false,
+     "id": "i-tuoi-test-sim-per-il-lab"
+    },
+    {
+     "t": "Conversione del Lab",
+     "chi": "claude",
+     "d": "l",
+     "fatto": false,
+     "id": "conversione-del-lab"
+    },
+    {
+     "t": "Observatory dal 28/12",
+     "chi": "claude",
+     "d": "l",
+     "fatto": false,
+     "id": "observatory-dal-28-12"
+    }
+   ],
+   "fine": "Ogni scrivania chiude senza passare dall'Hub.",
+   "rischio": "Una scrivania alla volta. Observatory non si tocca prima del 28/12.",
+   "voci": [
+    "L11.89",
+    "L11.88",
+    "L11.47",
+    "L11.56"
+   ],
+   "semplice": "Altre due scrivanie imparano a chiudere da sole.",
+   "prima": "La chiusura passa da te e dall'Hub.",
+   "dopo": "Zero incolla fra chat.",
+   "serve": "I tuoi test Sim per il Lab, la misura B9 per Observatory.",
+   "skill": "ricetta di conversione v4.7",
+   "consiglio": "Prima il Lab, se i test Sim sono pronti."
+  },
+  {
+   "id": "journal",
+   "t": "Journal, 222 file da dividere",
+   "c": "L11.90",
+   "r": "medio",
+   "perche": "Rallentano i controlli.",
+   "passi": [
+    {
+     "t": "Elenco per cartella",
+     "chi": "claude",
+     "d": "b",
+     "fatto": false,
+     "id": "elenco-per-cartella"
+    },
+    {
+     "t": "La tua scelta",
+     "chi": "tu",
+     "d": "b",
+     "fatto": false,
+     "id": "la-tua-scelta"
+    },
+    {
+     "t": "Lotto dalla scrivania del Journal",
+     "chi": "claude",
+     "d": "m",
+     "fatto": false,
+     "id": "lotto-dalla-scrivania-del-jo"
+    }
+   ],
+   "fine": "Controllo dei file sotto gli 8 secondi.",
+   "rischio": "Nessuna cancellazione.",
+   "voci": [
+    "L11.90"
+   ],
+   "semplice": "Mettere ordine nei file non salvati del Journal.",
+   "prima": "222 file non tracciati.",
+   "dopo": "Ogni file è pubblicato o ignorato, con un motivo.",
+   "serve": "Aprire la scrivania del Journal.",
+   "skill": "Nessuna in particolare",
+   "consiglio": "Può andare in parallelo."
+  },
+  {
+   "id": "code",
+   "t": "Altre conversioni e lavori piccoli",
+   "c": "P4",
+   "r": "basso",
+   "perche": "Riempitivo fra i lavori grandi.",
+   "passi": [
+    {
+     "t": "Ricerca True Day in biblioteca",
+     "chi": "claude",
+     "d": "b",
+     "fatto": false,
+     "id": "ricerca-true-day-in-bibliote"
+    },
+    {
+     "t": "Knowledge, Academy, Analyst e Journal",
+     "chi": "claude",
+     "d": "l",
+     "fatto": false,
+     "id": "knowledge-academy-analyst-e-"
+    },
+    {
+     "t": "Voci tecniche",
+     "chi": "claude",
+     "d": "m",
+     "fatto": false,
+     "id": "voci-tecniche"
+    }
+   ],
+   "fine": "Voci chiuse o decise.",
+   "rischio": "Basso.",
+   "voci": [
+    "L11.93",
+    "L11.79",
+    "L11.86",
+    "L11.91",
+    "L11.94"
+   ],
+   "semplice": "Lavori piccoli da fare fra uno grande e l'altro.",
+   "prima": "Code aperte da più sessioni.",
+   "dopo": "Chiuse o decise.",
+   "serve": "Niente.",
+   "skill": "ricetta di conversione v4.7",
+   "consiglio": "Scegline due per sessione, non tutte."
+  }
+ ],
+ "fatte": [
+  "Sentinella rilanciata e letta",
+  "Controllo del pilota ST-Trader",
+  "Lotto 1 pubblicato",
+  "Lotto 2 pubblicato",
+  "Lotto 3 pubblicato",
+  "Chiusura confermata con la card nuova"
+ ],
+ "regole": [
+  "Un lotto, un GO. Un risultato incollato non è un GO.",
+  "L'Hub non scrive nei repository delle scrivanie.",
+  "ACE in pausa.",
+  "Confermare la card non è un GO: il GO lo dai in chat.",
+  "Questa card contiene solo SteelWolf: gli Empire non si mescolano."
+ ],
+ "pianoApertura": [
+  "L11.89",
+  "L11.96",
+  "L11.88",
+  "L11.47",
+  "L11.90",
+  "L11.93",
+  "L11.79",
+  "L11.86",
+  "L11.91",
+  "L11.94",
+  "L11.95",
+  "L11.98",
+  "L11.99"
+ ],
+ "pull": "Fatto",
+ "cambi": [
+  {
+   "q": "22/12, 20:45",
+   "t": "S233 chiusa e pubblicata",
+   "r": "ff0b481"
+  },
+  {
+   "q": "23/12, 02:06",
+   "t": "ST-Trader S6 consegnata da sola all'Hub",
+   "r": "f825dff"
+  },
+  {
+   "q": "23/12, 02:29",
+   "t": "Sentinella rilanciata, esito OK con avvisi",
+   "r": "worklog 394"
+  },
+  {
+   "q": "23/12, 02:35",
+   "t": "Nasce il nome ST-Forge",
+   "r": "worklog 392"
+  },
+  {
+   "q": "23/12, 02:52",
+   "t": "Lotto 1 scritto, da pubblicare",
+   "r": "worklog 397"
+  },
+  {
+   "q": "23/12, 03:18",
+   "t": "La card nuova vale per apertura e chiusura, in tutte le scrivanie ST",
+   "r": "worklog 398"
+  },
+  {
+   "q": "23/12, 10:39",
+   "t": "Lotto 1 pubblicato",
+   "r": "af1b33b"
+  },
+  {
+   "q": "23/12, 11:40",
+   "t": "Dieci voci spuntate e roadmap riscritta",
+   "r": "worklog 401, 402"
+  },
+  {
+   "q": "23/12, 11:59",
+   "t": "Lotto 2 pubblicato",
+   "r": "18aa947"
+  },
+  {
+   "q": "23/12, 13:45",
+   "t": "Lotto 3 pubblicato, sentinella riuscita",
+   "r": "24df386"
+  },
+  {
+   "q": "23/12, 14:28",
+   "t": "Chiusura confermata da Luke con la card nuova",
+   "r": "worklog 406"
+  }
+ ],
+ "decisioni": [
+  {
+   "id": "docs",
+   "t": "Quali documenti di studio vanno in ST-Forge?",
+   "voce": "L11.97",
+   "prop": "nostri",
+   "perche": "135 documenti su 205 nominano codice decompilato di ninZa. Strategy Lab lo vieta già.",
+   "op": [
+    {
+     "v": "nostri",
+     "t": "I nostri, e i 135 uno a uno",
+     "poi": "ST-Forge: copiare i documenti nostri dopo averli letti, esaminare i 135 uno a uno."
+    },
+    {
+     "v": "quasi",
+     "t": "Tutti, tranne codice e DLL",
+     "poi": "ST-Forge: copiare tutti i testi. Resta il rischio di portare formule ricavate dal codice di altri."
+    },
+    {
+     "v": "dopo",
+     "t": "Decido dopo",
+     "poi": "ST-Forge: la scelta dei documenti resta aperta."
+    }
+   ]
+  },
+  {
+   "id": "prima",
+   "t": "Da quale piattaforma parte ST-Forge?",
+   "voce": "L11.97",
+   "prop": "tv",
+   "perche": "ST Session Levels è già su TradingView e le tue richieste sono aperte.",
+   "dipende": {
+    "id": "docs",
+    "val": [
+     "nostri",
+     "quasi"
+    ]
+   },
+   "op": [
+    {
+     "v": "tv",
+     "t": "TradingView",
+     "poi": "ST-Forge: primo prodotto ST Session Levels in Pine."
+    },
+    {
+     "v": "nt",
+     "t": "NinjaTrader",
+     "poi": "ST-Forge: primo prodotto in NinjaScript. Compilare richiede l'app aperta."
+    },
+    {
+     "v": "mt",
+     "t": "MT5",
+     "poi": "ST-Forge: primo prodotto in MQL5, con compilazione automatica."
+    }
+   ]
+  },
+  {
+   "id": "casa",
+   "t": "Dove vive la card nuova?",
+   "voce": "L11.96",
+   "prop": "pagina",
+   "perche": "Nella pagina le note si salvano sul tuo account. In chat il salvataggio non è ancora provato.",
+   "op": [
+    {
+     "v": "pagina",
+     "t": "In una pagina privata",
+     "poi": "Card: una pagina fissa, ogni sessione aggiorna solo i dati."
+    },
+    {
+     "v": "due",
+     "t": "Pagina, e riassunto in chat",
+     "poi": "Card: pagina completa, più un riassunto breve in chat."
+    },
+    {
+     "v": "chat",
+     "t": "Solo in chat",
+     "poi": "Card: resta in chat, più corta. Le note vanno provate prima."
+    }
+   ]
+  },
+  {
+   "id": "blocco",
+   "t": "Quando si toglie il blocco sulla card (S166)?",
+   "voce": "L11.96",
+   "prop": "prova",
+   "perche": "La card serve in ogni sessione: meglio due giri di prova.",
+   "auto": [
+    {
+     "se": {
+      "id": "casa",
+      "val": "chat"
+     },
+     "val": "tieni",
+     "perche": "Hai scelto la chat: prima va provato il salvataggio."
+    }
+   ],
+   "op": [
+    {
+     "v": "prova",
+     "t": "Dopo due sessioni di prova",
+     "poi": "Card: S235 e S236 con entrambe, poi si toglie il blocco."
+    },
+    {
+     "v": "subito",
+     "t": "Appena la approvo",
+     "poi": "Card: si toglie il blocco alla tua approvazione."
+    },
+    {
+     "v": "tieni",
+     "t": "Per ora resta",
+     "poi": "Card: la vecchia resta quella ufficiale."
+    }
+   ]
+  },
+  {
+   "id": "giro",
+   "t": "In che ordine la card arriva nelle scrivanie ST?",
+   "voce": "L11.96",
+   "prop": "passi",
+   "perche": "Il plugin è uno per tutte: senza un interruttore, un errore le toccherebbe tutte insieme.",
+   "op": [
+    {
+     "v": "passi",
+     "t": "Hub, ST-Trader, poi le altre",
+     "poi": "Card: interruttore per scrivania. Prima Hub, poi ST-Trader, poi tutte le altre, classiche e nuove."
+    },
+    {
+     "v": "tutte",
+     "t": "Tutte insieme",
+     "poi": "Card: attiva in tutte le scrivanie ST, classiche e nuove, con lo stesso aggiornamento."
+    }
+   ]
+  },
+  {
+   "id": "fine",
+   "t": "Come si presenta la chiusura con swe:end?",
+   "voce": "L11.96",
+   "prop": "stessa",
+   "perche": "Così ritrovi le scelte dell'apertura e vedi cosa è stato fatto davvero.",
+   "op": [
+    {
+     "v": "stessa",
+     "t": "Stessa pagina, vista di chiusura",
+     "poi": "Chiusura: stessa pagina dell'apertura, con promesso e fatto a confronto, controlli e testimone."
+    },
+    {
+     "v": "altra",
+     "t": "Una pagina separata",
+     "poi": "Chiusura: pagina a parte, collegata a quella di apertura."
+    }
+   ]
+  },
+  {
+   "id": "spunte",
+   "t": "Le 11 voci finite ma mai spuntate",
+   "voce": "L11.0",
+   "prop": "verifica",
+   "perche": "La nota dice «spunta al commit», poi nessuno è tornato.",
+   "op": [
+    {
+     "v": "verifica",
+     "t": "Verifica il commit, poi spunta",
+     "poi": "Checklist: controllo dei commit delle 11 voci, poi spunta solo di quelle provate."
+    },
+    {
+     "v": "lascia",
+     "t": "Lasciale così",
+     "poi": "Checklist: le 11 voci restano in corso."
+    }
+   ]
+  },
+  {
+   "id": "sost",
+   "t": "L11.39 e L11.48, sostituite ma ancora aperte",
+   "voce": "L11.39",
+   "prop": "chiudi",
+   "perche": "Il lavoro è passato ad altre voci in S226.",
+   "op": [
+    {
+     "v": "chiudi",
+     "t": "Chiudile come sostituite",
+     "poi": "Checklist: L11.39 e L11.48 chiuse come sostituite, senza cancellarle."
+    },
+    {
+     "v": "lascia",
+     "t": "Lasciale aperte",
+     "poi": "Checklist: L11.39 e L11.48 restano aperte."
+    }
+   ]
+  },
+  {
+   "id": "corsia",
+   "t": "La roadmap è ferma a S226",
+   "voce": "L11.98",
+   "prop": "riscrivi",
+   "perche": "La corsia «Now» contiene voci già fatte.",
+   "op": [
+    {
+     "v": "riscrivi",
+     "t": "Riscrivila con l'ordine di oggi",
+     "poi": "Roadmap: corsie riscritte dall'ordine delle priorità di questa card. La vecchia resta nella storia."
+    },
+    {
+     "v": "lascia",
+     "t": "Lasciala",
+     "poi": "Roadmap: resta quella di S226."
+    }
+   ]
+  },
+  {
+   "id": "regola",
+   "t": "Checklist e roadmap aggiornate a ogni chiusura: come?",
+   "voce": "L11.98",
+   "prop": "due",
+   "perche": "Una regola scritta si dimentica, un controllo no.",
+   "op": [
+    {
+     "v": "due",
+     "t": "Regola e controllo in chiusura",
+     "poi": "Regola: una riga nel nucleo e un controllo in swe:end, con lotto e GO a parte."
+    },
+    {
+     "v": "nucleo",
+     "t": "Solo la regola",
+     "poi": "Regola: una riga nel nucleo comune."
+    },
+    {
+     "v": "dopo",
+     "t": "Decido dopo",
+     "poi": "Regola: L11.98 resta aperta."
+    }
+   ]
+  }
+ ],
+ "stadi": [
+  "Proposto",
+  "GO",
+  "Scritto",
+  "Pubblicato",
+  "Verificato"
+ ],
+ "lotti": [
+  {
+   "id": "l1",
+   "n": "Lotto 1",
+   "t": "Apertura, pilota e studio ST-Forge",
+   "stadio": 4,
+   "chi": "claude",
+   "ora": "Pubblicato alle 10:39, commit af1b33b, con le decisioni e le revisioni di stanotte e stamattina.",
+   "file": [
+    "EMPIRE_OPEN_ITEMS.md",
+    "EMPIRE_WORKLOG.md",
+    "S234_OPEN.md",
+    "predator_S234.json",
+    "Studio ST-Forge",
+    "S234-work1.files.txt"
+   ],
+   "cmd": "& \"$env:USERPROFILE\\SteelWolf_Empire\\plugin\\steelwolf-empire-plugins\\plugins\\swe\\assets\\session\\swe-publish.ps1\" -Root \"$env:USERPROFILE\\SteelWolf_Empire\" -Slug predator -Session S234 -Kind work -Manifest _session\\publish\\S234-work1.files.txt -Message 'DOCS(s234): apertura, pilota ADR-051 riuscito, studio ST-Forge (L11.97)'",
+   "peggio": "Quasi nulla: solo documenti. Il bot aggiunge un commit dopo il push, quindi serve un pull prima del lotto 2.",
+   "indietro": "Un commit che annulla, senza cancellare la storia."
+  },
+  {
+   "id": "l2",
+   "n": "Lotto 2",
+   "t": "Checklist, roadmap, decisioni e prototipo",
+   "stadio": 4,
+   "chi": "claude",
+   "ora": "Pubblicato alle 11:59, commit 18aa947.",
+   "file": [
+    "EMPIRE_OPEN_ITEMS.md",
+    "EMPIRE_WORKLOG.md",
+    "7 file del prototipo",
+    "S234-work2.files.txt"
+   ],
+   "peggio": "Una spunta sbagliata: ogni riga porta il commit o la misura, quindi si controlla e si corregge.",
+   "indietro": "Un commit che annulla: roadmap e voci di prima restano nella storia.",
+   "cmd": "& \"$env:USERPROFILE\\SteelWolf_Empire\\plugin\\steelwolf-empire-plugins\\plugins\\swe\\assets\\session\\swe-publish.ps1\" -Root \"$env:USERPROFILE\\SteelWolf_Empire\" -Slug predator -Session S234 -Kind work -Manifest _session\\publish\\S234-work2.files.txt -Message 'DOCS(s234): lotto 2, dieci spunte verificate, roadmap riscritta, prototipo della card (L11.96)'"
+  },
+  {
+   "id": "l3",
+   "n": "Lotto 3",
+   "t": "Vista di chiusura e base per tutte le scrivanie",
+   "stadio": 4,
+   "chi": "claude",
+   "ora": "Pubblicato alle 13:45, commit 24df386.",
+   "file": [
+    "EMPIRE_OPEN_ITEMS.md",
+    "EMPIRE_WORKLOG.md",
+    "15 file del prototipo",
+    "S234-work3.files.txt"
+   ],
+   "peggio": "La base nuova rovina la card dell'Hub. Difesa: si ripetono tutte le prove.",
+   "indietro": "Si torna al commit 18aa947.",
+   "cmd": "& \"$env:USERPROFILE\\SteelWolf_Empire\\plugin\\steelwolf-empire-plugins\\plugins\\swe\\assets\\session\\swe-publish.ps1\" -Root \"$env:USERPROFILE\\SteelWolf_Empire\" -Slug predator -Session S234 -Kind work -Manifest _session\\publish\\S234-work3.files.txt -Message 'DOCS(s234): lotto 3, vista di chiusura e base della card per ogni scrivania (L11.96)'"
+  },
+  {
+   "id": "l4r",
+   "n": "Lotto 4",
+   "t": "Regola su checklist e roadmap in chiusura",
+   "stadio": 0,
+   "chi": "claude",
+   "ora": "Dopo il lotto 3. Tocca il plugin: revisione e GO a parte.",
+   "file": [
+    "Nucleo comune",
+    "swe:end"
+   ],
+   "peggio": "Una chiusura fermata senza motivo. Difesa: prima avvisa, poi blocca.",
+   "indietro": "Si torna alla versione precedente del plugin."
+  },
+  {
+   "id": "l4",
+   "n": "Lotto 5",
+   "t": "Card nuova con swe:start e swe:end",
+   "stadio": 0,
+   "chi": "claude",
+   "ora": "Dopo le sessioni di prova. Vale per l'Hub e per tutti i progetti ST, classici e nuovi. L'altro Empire la applica dalla sua scrivania.",
+   "file": [
+    "Motore della card",
+    "Controllo dei dati",
+    "swe:start",
+    "swe:end"
+   ],
+   "peggio": "Una scrivania che non può aprire la pagina resta senza card. Difesa: la card vecchia rimane come riserva.",
+   "indietro": "Si spegne l'interruttore e torna la card vecchia."
+  }
+ ],
+ "scadenze": [
+  {
+   "t": "2026-12-27T20:00:00+01:00",
+   "n": "Screenshot dei consumi",
+   "d": "Impostazioni, Utilizzo: mandalo al coordinatore di ST-Observatory. In serata.",
+   "chi": "tu"
+  },
+  {
+   "t": "2026-12-28T09:00:00+01:00",
+   "n": "Raccolta della misura B9",
+   "d": "Da qui si può convertire ST-Observatory.",
+   "chi": "claude"
+  },
+  {
+   "t": "2027-01-21T12:00:00+01:00",
+   "n": "Scade l'avviso su MNQ",
+   "d": "Layout 21 di TradingView: da rinnovare.",
+   "chi": "tu"
+  }
+ ],
+ "eventi": [
+  {
+   "t": "2026-12-23T02:15:00+01:00",
+   "n": "Aperta"
+  },
+  {
+   "t": "2026-12-23T10:03:00+01:00",
+   "n": "Tre revisori"
+  },
+  {
+   "t": "2026-12-23T10:39:40+01:00",
+   "n": "Lotto 1 pubblicato"
+  },
+  {
+   "t": "2026-12-23T11:02:33+01:00",
+   "n": "Scelte salvate"
+  },
+  {
+   "t": "2026-12-23T11:59:00+01:00",
+   "n": "Lotto 2 pubblicato"
+  },
+  {
+   "t": "2026-12-23T12:57:58+01:00",
+   "n": "Sentinella OK"
+  },
+  {
+   "t": "2026-12-23T13:45:21+01:00",
+   "n": "Lotto 3 pubblicato"
+  },
+  {
+   "t": "2026-12-23T14:28:15+01:00",
+   "n": "Chiusura confermata"
+  }
+ ],
+ "lezioni": [
+  "Prima di scriverti un divieto si verifica nel codice e si propone il rimedio (worklog 386).",
+  "Non si sposta un file per far passare un controllo (worklog 362).",
+  "Una riga di stato si toglie solo dopo la verifica (worklog 388)."
+ ],
+ "nomi": {
+  "steelwolf-trader": [
+   "ST-Trader",
+   "S7 pronta: desk TradingView con te"
+  ],
+  "steelwolf-market-observatory": [
+   "ST-Observatory",
+   "Consumo in misura fino al 27/12"
+  ],
+  "steelwolf-strategy-lab": [
+   "ST-Strategy Lab",
+   "S6 aperta, attende i tuoi test Sim"
+  ],
+  "steelwolf-trading-journal": [
+   "ST-Journal",
+   "222 file da dividere"
+  ],
+  "steelwolf-knowledge": [
+   "ST-Knowledge",
+   ""
+  ],
+  "ta-academy": [
+   "ST-Academy",
+   ""
+  ],
+  "ta-analysis": [
+   "ST-Analyst",
+   ""
+  ],
+  "steelwolf-web": [
+   "ST-Aevoirax",
+   "Repository vuoto"
+  ],
+  "ta-content": [
+   "ST-Content",
+   "Parcheggiata"
+  ],
+  "ta-academy-community": [
+   "ST-Community",
+   ""
+  ],
+  "ironx-ecosystem": [
+   "IronX",
+   "Congelata, non si tocca"
+  ],
+  "bot-alliance": [
+   "Bot-Alliance",
+   "Bot spento"
+  ]
+ },
+ "attende": [
+  "steelwolf-strategy-lab",
+  "steelwolf-trading-journal",
+  "steelwolf-trader"
+ ],
+ "empire": {
+  "nome": "SteelWolf Empire",
+  "sigla": "SW",
+  "nota": "Solo le scrivanie di questo Empire."
+ },
+ "pianoVoci": {
+  "prefisso": "L11.",
+  "nome": "Conversione dei progetti (L11)"
+ },
+ "nasce": [
+  {
+   "slug": "steelwolf-forge",
+   "nome": "ST-Forge",
+   "nota": "Nasce dopo la card"
+  }
+ ],
+ "consigli": {
+  "oggi": [
+   {
+    "id": "provaclassica",
+    "t": "Prova nella scrivania classic",
+    "d": "Fatta alle 12:04, riuscita."
+   },
+   {
+    "id": "cardprima",
+    "t": "Tieni la card come prima priorità",
+    "d": "Serve a tutte le scrivanie, ST-Forge compresa."
+   }
+  ],
+  "decisioni": [
+   {
+    "id": "accetta",
+    "t": "Parti dalle scelte già accese",
+    "d": "Cambia solo quelle che non ti convincono e scrivi sotto cosa va fatto."
+   }
+  ],
+  "lotti": [
+   {
+    "id": "unoalla",
+    "t": "Lotto 2, poi 3 e 4",
+    "d": "I lotti 3 e 4 toccano il plugin: revisione e GO separati."
+   }
+  ],
+  "checklist": [
+   {
+    "voce": "L11.98",
+    "d": "Checklist e roadmap restano aggiornate da sole: è la causa delle voci mai spuntate."
+   },
+   {
+    "voce": "L11.62",
+    "d": "L'avviso di apertura dell'altro Empire compare anche nelle sessioni SteelWolf. È successo anche stanotte."
+   },
+   {
+    "voce": "L11.95",
+    "d": "Correzione piccola: entra nel lotto del plugin."
+   }
+  ],
+  "roadmap": [
+   {
+    "id": "pari",
+    "t": "Chiudi almeno una voce per ogni voce nuova",
+    "d": "Da tre sessioni entrano voci e non ne esce nessuna."
+   },
+   {
+    "id": "nonaprire",
+    "t": "Prima finisci la card, poi apri ST-Forge",
+    "d": "È l'ordine che hai deciso tu."
+   }
+  ],
+  "ecosistema": [
+   {
+    "id": "trader",
+    "t": "Prova la card in ST-Trader, dopo l'Hub",
+    "d": "È l'unica scrivania che chiude già da sola."
+   },
+   {
+    "id": "obs",
+    "t": "Lascia ferma ST-Observatory fino al 28/12",
+    "d": "La misura dei consumi è ancora in corso."
+   }
+  ]
+ },
+ "aiuti": [
+  {
+   "id": "premortem",
+   "q": "Prima",
+   "n": "Premortem",
+   "a": "Immagina che il lavoro sia già fallito e cerca il perché, prima di cominciare.",
+   "es": "Sulla card ha trovato una nota che spariva.",
+   "tec": "metodo Q1-Q5 della casa",
+   "lotti": [
+    "l2",
+    "l3",
+    "l4"
+   ],
+   "peso": "leggero",
+   "si": true
+  },
+  {
+   "id": "idee",
+   "q": "Prima",
+   "n": "Idee a confronto",
+   "a": "Mette a confronto più strade prima di sceglierne una.",
+   "es": "Per decidere da dove parte ST-Forge.",
+   "tec": "superpowers:brainstorming",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "architetto",
+   "q": "Prima",
+   "n": "Architetto",
+   "a": "Controlla che la struttura regga, resti semplice e si possa tornare indietro.",
+   "es": "Sul prototipo: la base regge, sei correzioni prima del plugin.",
+   "tec": "swe:sw-architect-reviewer",
+   "lotti": [
+    "l4"
+   ],
+   "peso": "medio",
+   "si": true
+  },
+  {
+   "id": "trader",
+   "q": "Prima",
+   "n": "Occhi da trader",
+   "a": "Guarda la proposta con gli occhi di tre trader diversi.",
+   "es": "Per ST-Forge e ST-Journal, non per la card.",
+   "tec": "lente-trader",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "ricerca",
+   "q": "Prima",
+   "n": "Ricerca approfondita",
+   "a": "Confronta molte fonti sul web e scrive un rapporto.",
+   "es": "Per scegliere strumenti nuovi in ST-Forge.",
+   "tec": "deep-research",
+   "lotti": [],
+   "peso": "alto",
+   "si": false
+  },
+  {
+   "id": "prove",
+   "q": "Durante",
+   "n": "Prove prima del codice",
+   "a": "Scrive prima la prova da superare, poi il codice che la supera.",
+   "es": "Per il salvataggio e il controllo della card.",
+   "tec": "superpowers:test-driven-development",
+   "lotti": [
+    "l4"
+   ],
+   "peso": "medio",
+   "si": true
+  },
+  {
+   "id": "guasto",
+   "q": "Durante",
+   "n": "Caccia al guasto",
+   "a": "Cerca la causa vera di un errore, invece di provare rimedi a caso.",
+   "es": "Se la sentinella si interrompe ancora.",
+   "tec": "superpowers:systematic-debugging",
+   "lotti": [],
+   "peso": "medio",
+   "si": false
+  },
+  {
+   "id": "codice",
+   "q": "Dopo",
+   "n": "Revisore del codice",
+   "a": "Rilegge il codice nuovo e cerca errori prima della pubblicazione.",
+   "es": "Sul prototipo: dieci difetti, corretti e provati quelli della pagina.",
+   "tec": "swe:sw-code-reviewer",
+   "lotti": [
+    "l2",
+    "l3",
+    "l4"
+   ],
+   "peso": "medio",
+   "si": true
+  },
+  {
+   "id": "sicurezza",
+   "q": "Dopo",
+   "n": "Revisore di sicurezza",
+   "a": "Cerca segreti esposti, permessi troppo larghi e istruzioni arrivate da fuori.",
+   "es": "Sul prototipo: nessun segreto nei dati, otto rilievi.",
+   "tec": "swe:sw-security-reviewer",
+   "lotti": [
+    "l4"
+   ],
+   "peso": "medio",
+   "si": true
+  },
+  {
+   "id": "ps",
+   "q": "Dopo",
+   "n": "Revisore PowerShell",
+   "a": "Controlla gli script di Windows prima che li lanci tu.",
+   "es": "Solo se un lotto tocca un file .ps1.",
+   "tec": "swe:sw-ps51-reviewer",
+   "lotti": [],
+   "peso": "leggero",
+   "si": false
+  },
+  {
+   "id": "codex",
+   "q": "Dopo",
+   "n": "Secondo parere di Codex",
+   "a": "Un'altra intelligenza artificiale rilegge il lavoro senza aver visto il nostro ragionamento.",
+   "es": "Un giro solo, sul codice che protegge.",
+   "tec": "Codex",
+   "lotti": [
+    "l4"
+   ],
+   "peso": "alto",
+   "si": true
+  },
+  {
+   "id": "verifica",
+   "q": "Dopo",
+   "n": "Prima la prova, poi «fatto»",
+   "a": "Non dice che una cosa funziona finché non l'ha vista funzionare.",
+   "es": "Vale per ogni lotto.",
+   "tec": "superpowers:verification-before-completion",
+   "lotti": [
+    "l1",
+    "l2",
+    "l3",
+    "l4"
+   ],
+   "peso": "leggero",
+   "si": true
+  }
+ ],
+ "premortem": [
+  {
+   "r": "Scrivi dal PC e dal telefono insieme e una nota sparisce.",
+   "d": "Ogni campo si unisce per conto suo.",
+   "s": "corretto",
+   "l": "Provato con due finestre"
+  },
+  {
+   "r": "Aggiungo una decisione dopo la tua conferma e la conferma resta valida.",
+   "d": "La conferma vale solo per le decisioni che hai visto.",
+   "s": "corretto",
+   "l": "Provato"
+  },
+  {
+   "r": "Apri una priorità e la conferma si annulla.",
+   "d": "Guardare non cambia più niente.",
+   "s": "corretto",
+   "l": "Provato"
+  },
+  {
+   "r": "Cambio l'ordine dei passi e la spunta finisce su quello sbagliato.",
+   "d": "Ogni passo ha un suo nome fisso.",
+   "s": "corretto",
+   "l": "Provato"
+  },
+  {
+   "r": "Il giorno dopo leggi dati vecchi credendoli di oggi.",
+   "d": "Compaiono la data e un avviso dopo 6 ore.",
+   "s": "corretto",
+   "l": "Provato"
+  },
+  {
+   "r": "Scrivi una password in una nota e finisce nel registro.",
+   "d": "Il testo non si salva e la conferma si blocca finché non lo togli.",
+   "s": "ridotto",
+   "l": "Riconosce solo i casi evidenti"
+  },
+  {
+   "r": "Una voce dell'altro Empire entra nella card di SteelWolf.",
+   "d": "Filtro sui dati e controllo prima di ogni aggiornamento.",
+   "s": "ridotto",
+   "l": "Una voce scritta male può sfuggire"
+  },
+  {
+   "r": "Una scrivania classica non riesce ad aprire la pagina.",
+   "d": "Si prova in una classica prima del plugin. La card vecchia resta di riserva.",
+   "s": "corretto",
+   "l": "Provato in ST-Knowledge alle 12:04"
+  },
+  {
+   "r": "Preparare la card costa troppo a ogni sessione.",
+   "d": "Far generare al programma anche priorità, lotti e scadenze.",
+   "s": "ridotto",
+   "l": "Nelle altre scrivanie si genera da sola. Nell'Hub è ancora scritta a mano."
+  },
+  {
+   "r": "La card è bella ma troppo lunga e smetti di usarla.",
+   "d": "Due sessioni di prova, poi si toglie quello che non hai aperto.",
+   "s": "aperto",
+   "l": "Lo dici tu"
+  },
+  {
+   "r": "Una scrivania chiude, la consegna resta in sospeso e la card si blocca.",
+   "d": "Uno stato nuovo si mostra come «Da controllare» e il resto continua.",
+   "s": "corretto",
+   "l": "Trovato da architetto e revisore del codice"
+  },
+  {
+   "r": "Premi Conferma senza rete e credi che io la veda.",
+   "d": "La card dice se la conferma è arrivata sull'account, e riprova da sola.",
+   "s": "corretto",
+   "l": "Trovato dal revisore del codice"
+  },
+  {
+   "r": "L'orologio del telefono è diverso da quello del PC e vince il testo vecchio.",
+   "d": "Ogni modifica vale più di quella che hai davanti.",
+   "s": "corretto",
+   "l": "Trovato dal revisore del codice"
+  },
+  {
+   "r": "Un agente prende una tua nota per un ordine.",
+   "d": "Un lettore apposito separa scelte e testi liberi e ripete che non sono un GO.",
+   "s": "corretto",
+   "l": "Trovato dal revisore di sicurezza"
+  },
+  {
+   "r": "La card funziona solo per l'Hub: le altre scrivanie hanno registri diversi.",
+   "d": "Una base uguale per tutte, più la parte dell'Hub.",
+   "s": "corretto",
+   "l": "Provata con i dati di cinque scrivanie"
+  },
+  {
+   "r": "Se la pagina non si apre, le regole di oggi vietano la card di riserva.",
+   "d": "Una riga per scrivania accende o spegne la card nuova.",
+   "s": "aperto",
+   "l": "Trovato dall'architetto, prima del lotto 4"
+  },
+  {
+   "r": "In chiusura risulta fatto un lavoro senza prova.",
+   "d": "Vale solo quello che risulta da commit, ricevute e checklist.",
+   "s": "corretto",
+   "l": "Provato con dieci prove false"
+  },
+  {
+   "r": "Cambi una nota dal telefono dopo aver salvato dal PC e Claude legge la conferma vecchia.",
+   "d": "Il lettore confronta quello che avevi davanti con quello che c'è adesso.",
+   "s": "corretto",
+   "l": "Trovato dal revisore del codice, seconda rilettura"
+  },
+  {
+   "r": "Approvi un testo che sembrava un segreto, ricarichi e sparisce.",
+   "d": "Un testo già approvato resta approvato.",
+   "s": "corretto",
+   "l": "Trovato dal revisore del codice, seconda rilettura"
+  }
+ ],
+ "slug": "predator",
+ "kind": "opening",
+ "giaAperta": true,
+ "chiusura": true
+}

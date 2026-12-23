@@ -67,7 +67,7 @@ function writeCard(html) {
 }
 
 /* ---- pipeline: identita' fail-closed, rendering degradabile ---- */
-let project = "NON RISOLTO", modelFile = "none", modelOk = false, cardPath = null, stop = null, binding = "n/d", signal = "n/d", incomplete = null;
+let project = "NON RISOLTO", modelFile = "none", modelOk = false, cardPath = null, stop = null, binding = "n/d", signal = "n/d", incomplete = null, page = null;
 try {
   const dirs = searchDirs();
   let empireRoot = null;
@@ -83,6 +83,7 @@ try {
       signal = desk.signal + (desk.others && desk.others.length ? "  (altri mount: " + desk.others.join(", ") + " - attesi per ADR-027 L2/L3)" : "");
       const proj = projects.find(x => x.slug === desk.slug);
       if (!proj) { stop = "progetto `" + desk.slug + "` assente dall'index"; }
+      else if ((page = proj.swe_writes === false ? null : proj.card_page)) { signal += "  (card v2: " + page + ")"; }
       else if (proj.swe_writes === false) { stop = "`" + desk.slug + "` e' un dominio ESTERNO: swe non apre sessioni qui"; }
       else {
         const br = P.resolveBriefing(proj, empireRoot);
@@ -112,6 +113,7 @@ try {
   }
 } catch (e) { stop = "errore nel resolver: " + (e && e.message ? e.message : e); }
 
+if (page === "NON VALIDO") { stop = "card_page non valido nell'index (servono i 36 caratteri del codice, senza virgolette)"; page = null; }
 if (!cardPath && project !== "NON RISOLTO") voidCard();
 
 const PROBE = "=== SWE RUNTIME STATUS S189 (CARD-08) ===\n" +
@@ -126,7 +128,11 @@ const PROBE = "=== SWE RUNTIME STATUS S189 (CARD-08) ===\n" +
   "=== END STATUS ===";
 
 let STEP2;
-if (cardPath) {
+if (page) {
+  STEP2 = `STEP 2 - CARD V2 (S235):
+- La card di ${project} e' la pagina privata ${page}. La prepara /swe:start seguendo la sezione CARD V2 del comando.
+- NON usare render-card.mjs ne' show_widget per la card, salvo riserva dichiarata. VIETATE le card disegnate a mano.`;
+} else if (cardPath) {
   STEP2 = `STEP 2 - CARD GIA PRONTA (NON disegnare):
 - L hook ha GIA generato la opening card in: ${cardPath}
 - Nel tuo mount Cowork e' il file .swe-open-card.html dentro la cartella outputs.
