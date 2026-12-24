@@ -183,7 +183,7 @@ non e' di per se' un errore. Quindi:
   riporta "Guardia: " con l'esito e le voci `CAMBIATO` / `NON MISURATO` (oltre 5: le prime 5 e il numero totale); lo stesso testo va nella entry D6.
 - **Unico STOP:** una voce `CAMBIATO` corrisponde a qualcosa che QUESTO thread ha scritto o lanciato (file, comando, script). Allora
   non e' lavoro dell'owner: il thread si ferma e dice quale comando l'ha prodotta.
-La frase "la chiusura si ferma" stampata da desk-snapshot 0.2.3 e' superata da questa regola. `--session` e `--accept` li lancia solo
+La frase "la chiusura si ferma" stampata da desk-snapshot 0.2.3 (corretta nella 0.2.4) e' superata da questa regola. `--session` e `--accept` li lancia solo
 l'owner e non servono per chiudere. Il file `.swe-card-ok.*` creato da
 verify-card resta fuori dal manifest.
 

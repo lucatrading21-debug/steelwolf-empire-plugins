@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prove di prepara-scrivania.mjs e chiusura.mjs su una scrivania finta (L11.96). Uso: bash prova-strumenti.sh <cartella plugin swe> [copia di card.json e dati.json]
 set -u; Q=$(cd "$(dirname "$0")/.." && pwd); PL=$1; T=$(mktemp -d); H=$T/hub/steelwolf-empire-hub/_status; mkdir -p $H; ok=0; no=0
-c(){ if [ "$2" = 1 ]; then ok=$((ok+1)); echo "OK  $1"; else no=$((no+1)); echo "NO  $1"; fi; }
+c(){ if [ "${2:-0}" = 1 ]; then ok=$((ok+1)); echo "OK  $1"; else no=$((no+1)); echo "NO  $1"; fi; }
 printf 'projects:\n  - slug: prova\n    repo: prova\n    session_log: SESSION_LOG.md\n    briefings: prova/SESSION_BRIEFINGS\n    session_prefix: ""\n    branch: main\n    session_gate: enforce\n    swe_writes: true\n  - slug: fuori\n    repo: null\n    session_log: x\n    briefings: null\n    swe_writes: false\n' > $H/_PROJECTS_INDEX.yaml
 git init -q --bare $T/r.git; R=$T/prova; git init -q -b main $R; cd $R; git config user.email a@b; git config user.name a; git remote add origin $T/r.git
 mkdir -p _session/receipts SESSION_BRIEFINGS; echo x > SESSION_LOG.md; printf '# C\n\n## M1 Base — 1/2\n- [x] Prima cosa\n- [ ] Seconda cosa. Con dettaglio\n\n```text\n- [ ] non contare\n```\n## M2 Dopo\n- [ ] Terza\n' > PROJECT_CHECKLIST.md
@@ -15,8 +15,8 @@ x=$(pr prova); a1=$(node -p "JSON.parse(require('fs').readFileSync('$T/out/card.
 c "rifiuta un altro Empire" $([[ $(pr fuori) == *EXTERNAL_DOMAIN* ]] && echo 1); c "rifiuta una scrivania sconosciuta" $([[ $(pr boh) == *SLUG_UNKNOWN* ]] && echo 1)
 echo y > y; git add y; git commit -qm c; c "PC avanti a GitHub si vede" $([[ $(pr prova) == *DIVERSO* ]] && echo 1); c "la verifica vede il commit" $([[ $(ve) == OK* ]] && echo 1); git push -q origin main; git fetch -q; echo z > z; git add z; git commit -qm d; c "card vecchia respinta" $([[ $(ve) == ERRORE*"git dice"* ]] && echo 1)
 cp SESSION_BRIEFINGS/S7_OPEN.md $T/br; av(){ node $Q/prepara-scrivania.mjs --root=$T --slug=prova --out=$T/out2 --avvio=$1 2>&1; }; w(){ node -p "JSON.parse(require('fs').readFileSync('$T/out2/card.json')).$1"; }
-c "senza card_page lo dice" $([[ $(av trig_abc) == *"pagina: nessuna"* ]] && echo 1); c "avvio scritto nella card" $([ "$(w avvio.trigger)" = trig_abc ] && echo 1)
-sed -i 's/^    swe_writes: true/    swe_writes: true\n    card_page: 11111111-2222-3333-4444-555555555555/' $H/_PROJECTS_INDEX.yaml; c "card_page letta" $([[ $(av trig_abc) == *"pagina: 11111111-2222-3333-4444-555555555555"* ]] && echo 1)
+c "senza card_page lo dice" $([[ $(av trig_abc) == *"card nuova: spenta"* ]] && echo 1); c "avvio scritto nella card" $([ "$(w avvio.trigger)" = trig_abc ] && echo 1)
+sed -i 's/^    swe_writes: true/    swe_writes: true\n    card_page: 11111111-2222-3333-4444-555555555555/' $H/_PROJECTS_INDEX.yaml; c "card_page letta" $([[ $(av trig_abc) == *"card nuova: attiva"* ]] && echo 1)
 printf '\n```card-v2\n{"titolo":"Titolo mio","scadenze":[{"t":"2026-12-27T20:00:00+01:00","n":"X","d":"Y","chi":"tu"}]}\n```\n' >> SESSION_BRIEFINGS/S7_OPEN.md; av trig_abc >/dev/null; c "blocco card-v2 letto" $([ "$(w titolo)" = "Titolo mio" ] && [ "$(w 'scadenze.length')" = 1 ] && echo 1)
 sed -i 's/{"titolo":"Titolo mio"/{"id":"altra-S1"/' SESSION_BRIEFINGS/S7_OPEN.md; c "blocco card-v2: l'identita' non cambia" $([[ $(av trig_abc) == *"campo non ammesso"* ]] && echo 1); cp $T/br SESSION_BRIEFINGS/S7_OPEN.md
 printf '\n```card-v2\n{"premortem":[{"r":"mio","d":"d","s":"aperto","l":"l"}],"teServe":[{"id":"m","t":"mio","d":"d"}]}\n```\n' >> SESSION_BRIEFINGS/S7_OPEN.md; av trig_abc >/dev/null; c "i sospesi misurati restano" $([ "$(w teServe.length)" = 2 ] && [ "$(w 'premortem.length')" = 1 ] && echo 1); sed -i 's/{"premortem"/{"regole":[],"premortem"/' SESSION_BRIEFINGS/S7_OPEN.md; c "le regole non si toccano" $([[ $(av trig_abc) == *"campo non ammesso"* ]] && echo 1); cp $T/br SESSION_BRIEFINGS/S7_OPEN.md; printf '\n```card-v2 {"titolo":"x"}```\n' >> SESSION_BRIEFINGS/S7_OPEN.md; c "blocco illeggibile ferma" $([[ $(av trig_abc) == *"non leggibile"* ]] && echo 1); cp $T/br SESSION_BRIEFINGS/S7_OPEN.md
@@ -47,4 +47,12 @@ c "nome stabile del lavoro in piu" $([[ $(cat $T/uu.json) == *"extra-$k"* ]] && 
 ch(){ node $Q/chiusura.mjs $R $T/cc.json $T/dd.json ${1:-$T/ss.json} ${2:-$T/pp.json} $T/nn.json >/dev/null 2>&1; }; sed 's/prova-S7/altra-S7/' $T/ss.json > $T/s2.json; ch $T/s2.json; c "scelte di un'altra scrivania" $([ $? = 1 ] && echo 1); sed "s/\"base\":\"$b\"/\"base\":\"deadbee\"/" $T/pp.json > $T/p2.json; ch $T/ss.json $T/p2.json; c "base illeggibile" $([ $? = 1 ] && [ ! -f $T/nn.json ] && echo 1)
 sed 's/"SESSION_LOG.md","nome"/"NON_CE.md","nome"/' $T/pp.json > $T/p3.json; ch $T/ss.json $T/p3.json; c "documento che non esiste" $([ $? = 1 ] && echo 1); sed 's/"obbligatorio"/"non serve"/' $T/pp.json > $T/p4.json; ch $T/ss.json $T/p4.json; c "nessun documento obbligatorio" $([ $? = 1 ] && echo 1)
 sed -i 's#"dec/z"#"dec/mai"#' $T/pp.json; node $Q/chiusura.mjs $R $T/cc.json $T/dd.json $T/ss.json $T/pp.json $T/uu.json >/dev/null; c "prova per una cosa mai promessa" $([ $? = 1 ] && echo 1)
+# S236: una pagina per sessione
+g(){ node -p "JSON.parse(require('fs').readFileSync('$T/out2/card.json')).$1"; }; sg(){ node $Q/prepara-scrivania.mjs --root=$T --slug=prova --out=$T/out2 --segna "$@" 2>&1; }
+av trig_abc >/dev/null; c "nome della pagina col numero" $([ "$(g titoloPagina)" = "Card prova S7" ] && echo 1); c "pagina nuova senza codice" $([ "$(g pagina)" = undefined ] && echo 1)
+c "codice pagina sbagliato fermato" $([[ $(sg --pagina=abc) == *"pagina non valida"* ]] && echo 1); sg --pagina=aaaaaaaa-1111-2222-3333-444444444444 >/dev/null; c "codice pagina annotato" $([ "$(g pagina)" = aaaaaaaa-1111-2222-3333-444444444444 ] && echo 1)
+av trig_abd >/dev/null; c "la pagina resta alla rigenerazione" $([ "$(g pagina)" = aaaaaaaa-1111-2222-3333-444444444444 ] && echo 1)
+c "seconda pagina per la stessa sessione fermata" $([[ $(sg --pagina=bbbbbbbb-1111-2222-3333-444444444444) == *"ha gia' la pagina"* ]] && echo 1)
+sg --sigilla >/dev/null; c "sigillo" $([ "$(g solaLettura)" = true ] && echo 1)
+sed 's/"pc":"PREDATOR",/"pc":"PREDATOR","tipo":"B",/' $T/br > SESSION_BRIEFINGS/S7_OPEN.md; rm -rf $T/out2; av trig_abc >/dev/null; c "tipo letto dal modello" $([ "$(g tipo)" = B ] && echo 1)
 echo "$ok su $((ok+no))"; [ $no = 0 ]

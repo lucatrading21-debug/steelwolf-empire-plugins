@@ -3,3 +3,6 @@
 
 # PKG8 (S205, LL-Empire-079): il payload del session-gate e verificato per hash di byte -> mai conversione di fine-riga
 plugins/swe/assets/session/** text eol=lf
+
+# L11.95 (S236): la pagina della card si confronta per impronta -> mai conversione di fine-riga
+plugins/swe/assets/card-v2/** text eol=lf

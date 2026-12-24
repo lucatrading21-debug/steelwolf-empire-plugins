@@ -7,6 +7,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.30.0] - swe 1.28.0 - 2026-12-24
+
+> **S236 (Hub), richiesta dell'owner:** la card di una sessione nuova sovrascriveva quella di prima. Solo correzioni.
+
+### Changed
+- Card v2: una pagina per ogni sessione, col numero nel nome. `card_page` accende la card e non dice piu' quale pagina usare.
+  A chiusura confermata la pagina passa in sola lettura (`prepara-scrivania.mjs --segna --sigilla`).
+- Nome della pagina senza «prototipo».
+
+### Fixed
+- «Tipo da scegliere»: il tipo si legge dal campo `tipo` del modello.
+- Fine riga LF fissata per `assets/card-v2/`.
+- Un avviso in una chat che non ha preparato la card non fa scrivere niente; il promemoria si cancella anche se risulta gia' scattato
+  (anthropics/claude-code #94748 e #86903).
+- Prove degli strumenti: una prova fallita ora si segna `NO` invece di fermare tutto.
+
 ## [marketplace 1.29.0] - swe 1.27.0 - 2026-12-23
 
 > **S235 (Hub), richiesta dell'owner:** `swe:start` e `swe:end` mostravano ancora la card vecchia, e dopo la conferma nella pagina serviva una seconda conferma in chat.
