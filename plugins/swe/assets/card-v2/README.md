@@ -1,6 +1,6 @@
 # Card v2 (L11.96)
 
-Pagina privata di apertura e chiusura, una per scrivania. Le scelte di Luke si salvano sul suo account; alla conferma la pagina avvisa la chat.
+Pagina privata di apertura e chiusura, una per sessione (nome «Card <Empire o scrivania> S<n>»). Le scelte di Luke si salvano sul suo account; alla conferma la pagina avvisa la chat.
 
 | File | A cosa serve |
 |---|---|
@@ -47,10 +47,13 @@ Poi si aggiorna l'artefatto con `card.json`, `dati.json` **e** `chiusura.json`.
 
 Con `chiusura.json` l'esito parla della chiusura; senza, dell'apertura.
 
-## Pagina nuova per una scrivania
+## Pagina nuova per ogni sessione
+
+Dopo la creazione: `node V/prepara-scrivania.mjs --root=R --slug=<slug> --out=W --segna --pagina=<codice>`. A chiusura confermata: lo stesso con `--segna --sigilla`, poi si ripubblica `card.json`: la pagina passa in sola lettura.
+Ogni pagina nuova puo' richiedere di nuovo il permesso dell'avviso automatico.
 
 1. Artefatto privato con `index.html`, `card.json`, `dati.json` e questa dichiarazione: `{"db": {"rules": [{"path": "sessioni", "read": "owner", "write": "owner"}]}, "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}`.
-2. Prova di apertura riuscita, poi `card_page: <codice>` nell'index dell'Hub, con il GO di Luke. Il codice va senza virgolette.
+2. Prima card di una scrivania: prova di apertura riuscita, poi `card_page: <codice>` nell'index dell'Hub, con il GO di Luke. Il codice va senza virgolette. Fa da interruttore: le sessioni dopo non lo cambiano.
 
 ## Blocco facoltativo `card-v2` nel briefing
 
