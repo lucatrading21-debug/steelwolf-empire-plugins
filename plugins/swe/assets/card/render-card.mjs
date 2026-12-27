@@ -72,8 +72,10 @@ function raw(s){ return String(s==null?"":s); }
 function stripComments(s){ return s.replace(/<!--[\s\S]*?-->/g,""); }
 
 /* legge un file a blocchi marcati <!--#part:NOME--> / <!--#block:NOME--> */
+/* fine riga di Windows o no, la stessa card esce uguale: le copie del plugin sul PC non hanno tutte lo stesso fine riga (S239, L11.124) */
+function leggiLf(file){ return readFileSync(file,"utf8").replace(/\r\n/g,"\n"); }
 function readMarked(file, tag){
-  const txt = readFileSync(file,"utf8");
+  const txt = leggiLf(file);
   const re = new RegExp("<!--#"+tag+":([a-z]+)-->","g");
   const marks=[]; let m;
   while((m=re.exec(txt))!==null) marks.push({name:m[1], start:m.index, after:m.index+m[0].length});
@@ -237,7 +239,7 @@ function render(model){
   const spec = KIND_SPEC[kind];
   const parts  = readMarked(kindParts(kind), "part");
   const blocks = readMarked(BLOCKS, "block");
-  let shell = readFileSync(SHELL,"utf8");
+  let shell = leggiLf(SHELL);
 
   const sc = Object.assign({}, model.scalars||{});
   sc.PC_PREDATOR_SEL = model.pc==="PREDATOR"?"sel":"";
@@ -293,8 +295,8 @@ function render(model){
    * a se stessa che il blocco ci sia o no. */
   html = html.replace(/\n{3,}/g,"\n\n").replace(/\s+$/,"");
 
-  const css = readFileSync(CORE,"utf8");
-  let js = readFileSync(BEHAV,"utf8").replace(/\{\{CONFIRM_PROMPT\}\}/g, spec.confirmPrompt.replace(/\{\{SESSION\}\}/g, sc.SESSION||""));
+  const css = leggiLf(CORE);
+  let js = leggiLf(BEHAV).replace(/\{\{CONFIRM_PROMPT\}\}/g, spec.confirmPrompt.replace(/\{\{SESSION\}\}/g, sc.SESSION||""));
   return html + "\n<style>\n" + css + "</style>\n<script>\n" + js + "</script>\n";
 }
 

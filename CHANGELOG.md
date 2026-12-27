@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.30.2] - swe 1.28.2 - 2026-12-28
+
+> **S239 (Hub):** lezioni della prima scrivania con la card nuova (ST-Trader S8). Solo correzioni, la pagina non cambia.
+
+### Fixed
+- `start.md`, `end.md`, `cycle.md` e README di `card-v2`: `index.html` si pubblica da una copia nella cartella di uscita (la guardia della
+  scrivania blocca quella del plugin); prima i file, poi la dichiarazione (insieme: 422); `card_page` e' solo l'interruttore; senza
+  `send_later` Luke scrive «fatto» al coordinatore, o nella chat se non c'e', anche dopo una conferma superata. Il README diceva di aggiornare la pagina `card_page`: corretto (L11.125).
+- `hooks/session-start.js`: l'avviso di inizio sessione non indica piu' `card_page` come pagina della card.
+- `render-card.mjs`: la card esce uguale con qualunque fine riga dei suoi file; prima `verify-card` poteva bloccare una card giusta se resa
+  con una copia del plugin e controllata con un'altra (L11.124). `verify-card.mjs` non conta piu' il fine riga; il resto si confronta come prima. `.gitattributes` protegge anche `assets/card/`.
+- Prove nuove: copie con fine riga diverso, card cambiata a mano ancora fermata, istruzioni per le scrivanie con guardie, avviso di inizio sessione eseguito davvero.
+
 ## [marketplace 1.30.1] - swe 1.28.1 - 2026-12-27
 
 > **S238 (Hub), segnalazione dell'owner:** nella card di chiusura le cose gia' fatte sembravano da fare: la nota scritta all'apertura,

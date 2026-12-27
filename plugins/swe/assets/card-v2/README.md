@@ -26,8 +26,8 @@ Dopo l'avviso, o con «fatto»:
 
     node V/leggi-conferma.mjs W/card.json <documento.json>
 
-Fra i primi due comandi si possono aggiungere a `card.json` decisioni, scadenze e misure vere. Poi si aggiorna l'artefatto `card_page`: `card.json` e
-`dati.json`, togliendo `chiusura.json` della sessione prima.
+Fra i primi due comandi si possono aggiungere a `card.json` decisioni, scadenze e misure vere. Poi si aggiorna la pagina di questa sessione (campo `pagina` di
+`card.json`; se manca se ne crea una nuova): `card.json` e `dati.json`. Il codice `card_page` dell'index e' solo l'interruttore: non ci si scrive.
 
 ## Chiusura
 
@@ -55,7 +55,7 @@ Con `chiusura.json` l'esito parla della chiusura; senza, dell'apertura.
 Dopo la creazione: `node V/prepara-scrivania.mjs --root=R --slug=<slug> --out=W --segna --pagina=<codice>`. A chiusura confermata: lo stesso con `--segna --sigilla`, poi si ripubblica `card.json`: la pagina passa in sola lettura.
 Ogni pagina nuova puo' richiedere di nuovo il permesso dell'avviso automatico.
 
-1. Artefatto privato con `index.html`, `card.json`, `dati.json` e questa dichiarazione: `{"db": {"rules": [{"path": "sessioni", "read": "owner", "write": "owner"}]}, "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}`.
+1. Artefatto privato in due passi: prima solo `index.html`, `card.json` e `dati.json`; poi, con `declare_capabilities`, la dichiarazione. Insieme, alla prima pubblicazione, il servizio li rifiuta (422, misurato 27/12/2026). La dichiarazione: `{"db": {"rules": [{"path": "sessioni", "read": "owner", "write": "owner"}]}, "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}`.
 2. Prima card di una scrivania: prova di apertura riuscita, poi `card_page: <codice>` nell'index dell'Hub, con il GO di Luke. Il codice va senza virgolette. Fa da interruttore: le sessioni dopo non lo cambiano.
 
 ## Blocco facoltativo `card-v2` nel briefing
@@ -67,5 +67,7 @@ Lo scrive la chiusura accanto a `swe-model`: un oggetto JSON con solo `titolo`, 
 
 - Serve un briefing con il blocco `swe-model`.
 - La pagina fa scattare il promemoria senza testo suo: con un testo il servizio rifiuta (misurato 23/12/2026). Le istruzioni stanno nel promemoria.
+- Scrivania con le guardie (misurato S239, ST-Trader): `index.html` si pubblica da una copia in `W`, perche' dalla cartella del plugin `desk-guard` lo blocca; leggere l'archivio (`db_get`) puo' far comparire una richiesta di permesso, che Luke approva.
+- Nei thread LOCALI dei progetti mancano `send_later` e `delete_trigger` (misurato S239): niente `--avvio`. Dopo la Conferma Luke scrive «fatto» al coordinatore, che lo passa al thread.
 - L'avviso automatico chiede un permesso la prima volta. Senza, la conferma resta salvata e Luke scrive «fatto».
 - Il permesso della pagina copre tutti i promemoria dell'account, non solo quello della card: la pagina deve restare privata.

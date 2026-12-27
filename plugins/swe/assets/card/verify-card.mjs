@@ -114,9 +114,10 @@ try {
 }
 let card;
 try { card = readFileSync(cardPath, "utf8"); } catch (e) { fail(3, "card illeggibile: " + e.message, kind); }
-if (card !== fresh && card.includes("\u0000"))
+const lf = (t) => t.replace(/\r\n/g, "\n"), uguali = lf(card) === lf(fresh); /* il fine riga non e' contenuto (L11.124) */
+if (!uguali && card.includes("\u0000"))
   fail(6, "la card su disco e' in UTF-16: `>` di PowerShell 5.1. Rendi con --out=<card.html>.", kind);
-if (card !== fresh)
+if (!uguali)
   fail(6, "la card su disco NON coincide col ri-render del modello (" + card.length + " B vs " + fresh.length + " B).\n" +
           "  Si modifica il MODELLO e si rirende: mai l'HTML gia' reso.", kind);
 if (card.indexOf(String(sc.SESSION)) === -1)
