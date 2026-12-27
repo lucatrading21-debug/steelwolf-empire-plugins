@@ -40,8 +40,11 @@ Al secondo comando si prosegue anche con l'uscita 1, purche' `esito` sia `SUPERA
 Solo se l'archivio risponde che il documento non esiste si mette `--assente` al posto di `<documento.json>`.
 Poi si aggiorna l'artefatto con `card.json`, `dati.json` **e** `chiusura.json`.
 
-`--chiusura` tiene la card confermata e rinnova solo dati, misura di GitHub e promemoria. Se `W` non c'e' piu', `card.json` si riprende dalla pagina.
-`<documento.json>` = `sessioni/<slug>-S<n>` dell'archivio. `prove.json`: forma in `tests/prova-strumenti.sh` (`pp.json`). Dopo la conferma:
+`--chiusura` tiene la card confermata e rinnova solo dati, le due misure di GitHub e il promemoria; le altre misure dell'apertura si tolgono. Se `W` non c'e' piu', `card.json` si riprende dalla pagina.
+`<documento.json>` = `sessioni/<slug>-S<n>` dell'archivio. `prove.json`: forma in `tests/prova-strumenti.sh` (`pp.json`).
+Campo `apertura`, obbligatorio se all'apertura c'erano note, voce nuova o domande «Serve la tua mano» (S238): `[{"t":"titolo","righe":["riga della nota, uguale"],"serve":["id di teServe"],"prove":[...]}]`,
+oppure `rinviato` e `passa` al posto di `prove`. Una riga o una domanda senza esito ferma la chiusura: niente di gia' fatto puo' ricomparire come da fare.
+ Dopo la conferma:
 
     node V/leggi-conferma.mjs W/card.json <documento.json> W/chiusura.json
 

@@ -26,11 +26,19 @@ const usate = new Set(); const valuta = (id, gruppo, t, passi) => { usate.add(id
   const fatto = vale(pr) && (!ps || (ps.length > 0 && ps.every(x => x.ok)));
   const visto = new Set(), uniche = pr.filter(x => !visto.has(x.t) && visto.add(x.t));
   return { id: id.replace(/[^\w-]/g, "-"), gruppo, t, esito: fatto ? "fatto" : q.rinviato ? "rinviato" : "non", motivo: fatto ? q.nota || "" : q.rinviato || q.nota || "", nota: fatto ? "" : q.passa || "", prova: uniche, ...(ps ? { passi: ps } : {}) }; };
+/* cio' che Luke aveva scritto o trovato da decidere all'apertura (S238): ogni riga e ogni domanda deve avere un esito, o la chiusura non si genera.
+ * prove.json, campo apertura: [{ t, righe: ["riga della nota, uguale"], serve: ["id di teServe"], prove: [...] oppure rinviato e passa, nota }] */
+const sigla = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }, riga = x => x.trim().replace(/^[-*\u2022]\s+/, "");
+if (D.conferma_di === "chiusura") fermo("scelte lette con chiusura.json: rileggerle senza, servono quelle dell'apertura");
+const scritte = [...new Set(`${D.note || ""}\n${D.voce_nuova || ""}`.split("\n").map(riga).filter(x => x && !x.endsWith(":")))], chieste = (M.teServe || []).map(x => x.id), AP = Q.apertura || [], date = new Set(AP.flatMap(x => (x.righe || []).map(riga))), risposte = new Set(AP.flatMap(x => x.serve || []));
+for (const x of scritte) if (!date.has(x)) err.push("riga dell'apertura senza esito: " + x); for (const x of date) if (!scritte.includes(x)) err.push("esito per una riga che nell'apertura non c'e': " + x);
+for (const x of M.teServe || []) if (!risposte.has(x.id)) err.push("domanda dell'apertura senza esito: " + x.t); for (const x of risposte) if (!chieste.includes(x)) err.push("esito per una domanda che nell'apertura non c'e': " + x);
+if (new Set(AP.map(x => x.t)).size !== AP.length || AP.some(x => !x.t || !((x.righe || []).length + (x.serve || []).length))) err.push("apertura: esiti senza titolo, senza riga o ripetuti");
+for (const x of AP) Q.promesse["ap/" + sigla(x.t || "")] = x;
 const promesse = [...[...D.priorita.map(i => M.priorita.find(p => p.id === i) || fermo("priorita' scelta e non piu' nella card: " + i)), ...M.priorita.filter(p => !D.priorita.includes(p.id))].map(p => valuta(p.id, "Priorità", p.t, p.passi)),
-  ...Object.entries(D.scelte).map(([k, x]) => valuta("dec/" + k, "Decisione", `${x.domanda}${/[?!.]$/.test(x.domanda) ? "" : ":"} ${x.scelta}`)), ...(M.decisioni || []).filter(d => !D.scelte[d.id] && !d.dipende).map(d => ({ ...valuta("dec/" + d.id, "Decisione", d.t), esito: "non", motivo: "Mai confermata.", nota: "Chiedere a Luke se serve ancora." })), ...D.voci_della_sessione.map(i => valuta("voce/" + i, "Voce", `${i} ${V.get(i)?.t || ""}`.trim()))];
+  ...Object.entries(D.scelte).map(([k, x]) => valuta("dec/" + k, "Decisione", `${x.domanda}${/[?!.]$/.test(x.domanda) ? "" : ":"} ${x.scelta}`)), ...(M.decisioni || []).filter(d => !D.scelte[d.id] && !d.dipende).map(d => ({ ...valuta("dec/" + d.id, "Decisione", d.t), esito: "non", motivo: "Mai confermata.", nota: "Chiedere a Luke se serve ancora." })), ...D.voci_della_sessione.map(i => valuta("voce/" + i, "Voce", `${i} ${V.get(i)?.t || ""}`.trim())), ...AP.map(x => valuta("ap/" + sigla(x.t || ""), "Apertura", x.t))];
 for (const k in Q.promesse) if (!usate.has(k)) err.push("prova per una cosa mai promessa: " + k);
 /* nomi stabili: una contestazione resta sul suo lavoro anche se arrivano altri commit */
-const sigla = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 { const t = (Q.extra || []).map(x => x.t); if (new Set(t).size !== t.length) fermo("in piu': due lavori con lo stesso titolo"); }
 const extra = (Q.extra || []).map(x => ({ id: "extra-" + sigla(x.t), gruppo: "In più", t: x.t, motivo: x.nota || "", esito: "extra", prova: x.prove.map(prova) })).filter(x => vale(x.prova) || (err.push("in piu' senza prova: " + x.t), false));
 /* commit della sessione che nessuna prova cita */
@@ -45,5 +53,5 @@ if (!Q.notaFinale) err.push("manca la nota di chiusura del coordinatore");
 const campi = [{ n: "PC e GitHub", v: pub === head ? "Allineati a " + head.slice(0, 7) : "Diversi: manca una pubblicazione o un pull", ok: pub === head }, ...Q.campi];
 if (err.length) { console.log("ERRORE, niente scritto\n- " + err.join("\n- ")); process.exit(1); }
 const n = Number(M.sessione.match(/\d+$/)[0]) + 1;
-writeFileSync(out, JSON.stringify({ id: M.id, conferma: { esito: D.esito, perche: D.perche }, generato: new Date().toISOString(), sessione: M.sessione, prossima: M.sessione.replace(/\d+$/, String(n)), promessa: D.confermata, nota: Q.nota || "", notaFinale: Q.notaFinale, promesse, extra, documenti, toccati: toccati.length, campi }, null, 1));
+writeFileSync(out, JSON.stringify({ id: M.id, conferma: { esito: D.esito, perche: D.perche }, generato: new Date().toISOString(), sessione: M.sessione, prossima: M.sessione.replace(/\d+$/, String(n)), promessa: D.confermata, nota: Q.nota || "", notaFinale: Q.notaFinale, apertura: { note: D.note || "", voce: D.voce_nuova || "", righe: scritte.length, serve: chieste }, promesse, extra, documenti, toccati: toccati.length, campi }, null, 1));
 const c = e => promesse.filter(x => x.esito === e).length; console.log(`promesse ${promesse.length}: fatte ${c("fatto")}, non fatte ${c("non")}, rinviate ${c("rinviato")}; in piu' ${extra.length}`);
