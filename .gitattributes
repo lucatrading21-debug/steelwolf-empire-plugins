@@ -6,3 +6,6 @@ plugins/swe/assets/session/** text eol=lf
 
 # L11.95 (S236): la pagina della card si confronta per impronta -> mai conversione di fine-riga
 plugins/swe/assets/card-v2/** text eol=lf
+
+# L11.124 (S239): anche la card di riserva si confronta per byte -> mai conversione di fine-riga
+plugins/swe/assets/card/** text eol=lf

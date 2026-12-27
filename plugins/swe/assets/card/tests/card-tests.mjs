@@ -92,7 +92,20 @@ chk(verify("opening", (m, s) => { delete m.checklist; for (const x of ["CK_DONE"
   const f = join(d, ".swe-open-card.html"); let r = go(() => {});
   chk(r.out.includes("card_ready: " ) && !r.out.includes("card_ready: no") && readFileSync(f, "utf8").includes("ST-Prova"), "HOOK-OK", "modello completo: card pronta", r.out.slice(0, 700));
   r = go((s) => { s.DATE_TIME = "da aggiornare"; delete s.PC_PARITY; });
-  chk(r.code === 0 && r.out.includes("card_ready: no") && r.out.includes("card_incomplete:") && r.out.includes("livello L2") && !readFileSync(f, "utf8").includes("ST-Prova"), "HOOK-NO", "modello non misurato: nessuna card, la vecchia svuotata, istruzioni L2", r.out.slice(0, 900)); }
+  chk(r.code === 0 && r.out.includes("card_ready: no") && r.out.includes("card_incomplete:") && r.out.includes("livello L2") && !readFileSync(f, "utf8").includes("ST-Prova"), "HOOK-NO", "modello non misurato: nessuna card, la vecchia svuotata, istruzioni L2", r.out.slice(0, 900));
+  const ix = join(hub, "_PROJECTS_INDEX.yaml"), codice = "00000000-0000-4000-8000-000000000000"; writeFileSync(ix, readFileSync(ix, "utf8") + `    card_page: ${codice}\n`); r = go(() => {});
+  chk(r.code === 0 && r.out.includes("(card v2 accesa)") && r.out.includes(`${codice} dell'index e' solo l'interruttore`), "HOOK-V2", "card nuova accesa: l'avviso vero dice che il codice e' l'interruttore", r.out.slice(0, 1500)); }
+/* S239 (L11.124): card resa con una copia del plugin e controllata con un'altra, con fine riga diversi */
+{ const eol = (nome, fine) => { const d = join(D, nome); cpSync(CARD, d, { recursive: true }); for (const f of ["card-core.css", "card-behavior.js", "card-shell.html", "card-blocks.html", "kinds/opening.parts.html", "kinds/closing.parts.html", "kinds/handoff.parts.html"]) writeFileSync(join(d, f), readFileSync(join(d, f), "utf8").replace(/\r\n/g, "\n").replace(/\n/g, fine)); return d; };
+  const W = eol("copia-crlf", "\r\n"), U = eol("copia-lf", "\n");
+  for (const [id, a, b] of [["EOL-1", W, U], ["EOL-2", U, W]]) for (const k of ["opening", "closing", "handoff"]) { const f = join(D, `${id}${k}.json`), c = join(D, `${id}${k}.html`); writeFileSync(f, JSON.stringify(base(k))); run(join(a, "render-card.mjs"), [f, `--out=${c}`, `--scope-kind=${k}`, "--scope-project=p-d", "--scope-session=S6"]);
+    const v = run(join(b, "verify-card.mjs"), [`--kind=${k}`, "--project=p-d", "--session=S6", `--model=${f}`, `--card=${c}`, `--repo=${repo}`]); chk(v.code === 0, `${id}-${k}`, "copie con fine riga diverso: PASS", v.err);
+    if (id === "EOL-1") { const ver = () => run(join(b, "verify-card.mjs"), [`--kind=${k}`, "--project=p-d", "--session=S6", `--model=${f}`, `--card=${c}`, `--repo=${repo}`]), buona = readFileSync(c, "utf8");
+      writeFileSync(c, buona.replace(/\n/g, "\r\n")); const w = ver(); chk(w.code === 0, `EOL-CARD-${k}`, "card resa da una copia vecchia, con fine riga Windows: PASS", w.err);
+      writeFileSync(c, buona.replace("ST-Prova", "ST-Altra")); chk(ver().code === 6, `EOL-MANO-${k}`, "card cambiata a mano: sempre fermata"); } } }
+/* S239 (L11.125): cio' che serve a una scrivania con le guardie sta nei tre comandi e nell'avviso di inizio sessione */
+{ const manca = []; for (const c of ["start", "end", "cycle"]) { const t = readFileSync(join(SWE, `commands/${c}.md`), "utf8"); for (const x of ["prima solo i file", "da una copia nella cartella di uscita", "Mai il codice `card_page`", "al coordinatore"]) if (!t.includes(x)) manca.push(`${c}: ${x}`); } chk(!manca.length, "GUARDIE", "istruzioni per le scrivanie con guardie in start, end e cycle", manca.join(" | "));
+  const h = readFileSync(join(SWE, "hooks/session-start.js"), "utf8"); chk(!h.includes("e' la pagina privata ${page}") && h.includes("solo l'interruttore"), "INTERRUTTORE", "l'avviso non indica card_page come pagina della card"); }
 { const src = (f) => readFileSync(join(SWE, f), "utf8"), end = src("skills/end/SKILL.md"), q = end.slice(end.indexOf("## §0-quater"), end.indexOf("## §0-quinquies"));
   chk(q.indexOf("verify-card.mjs --project") > 0 && q.indexOf("verify-card.mjs --project") < q.indexOf("mostra la card con `show_widget`"), "ORDINE", "skill end: il controllo viene prima di mostrare la card"); }
 console.log(`\n${n - ko}/${n} PASS${ko ? `, ${ko} FAIL` : ""}`); process.exit(ko ? 1 : 0);

@@ -83,7 +83,7 @@ try {
       signal = desk.signal + (desk.others && desk.others.length ? "  (altri mount: " + desk.others.join(", ") + " - attesi per ADR-027 L2/L3)" : "");
       const proj = projects.find(x => x.slug === desk.slug);
       if (!proj) { stop = "progetto `" + desk.slug + "` assente dall'index"; }
-      else if ((page = proj.swe_writes === false ? null : proj.card_page)) { signal += "  (card v2: " + page + ")"; }
+      else if ((page = proj.swe_writes === false ? null : proj.card_page)) { signal += "  (card v2 accesa)"; }
       else if (proj.swe_writes === false) { stop = "`" + desk.slug + "` e' un dominio ESTERNO: swe non apre sessioni qui"; }
       else {
         const br = P.resolveBriefing(proj, empireRoot);
@@ -130,7 +130,8 @@ const PROBE = "=== SWE RUNTIME STATUS S189 (CARD-08) ===\n" +
 let STEP2;
 if (page) {
   STEP2 = `STEP 2 - CARD V2 (S235):
-- La card di ${project} e' la pagina privata ${page}. La prepara /swe:start seguendo la sezione CARD V2 del comando.
+- Card nuova accesa per ${project}. Ogni sessione ha la SUA pagina privata, nuova: la crea /swe:start seguendo la sezione CARD V2 del comando.
+- Il codice ${page} dell'index e' solo l'interruttore: non usarlo come pagina e non scriverci.
 - NON usare render-card.mjs ne' show_widget per la card, salvo riserva dichiarata. VIETATE le card disegnate a mano.`;
 } else if (cardPath) {
   STEP2 = `STEP 2 - CARD GIA PRONTA (NON disegnare):
