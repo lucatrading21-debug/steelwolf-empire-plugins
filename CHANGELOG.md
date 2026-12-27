@@ -7,6 +7,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) • [Semantic V
 
 ---
 
+## [marketplace 1.30.1] - swe 1.28.1 - 2026-12-27
+
+> **S238 (Hub), segnalazione dell'owner:** nella card di chiusura le cose gia' fatte sembravano da fare: la nota scritta all'apertura,
+> le domande gia' risposte, i passi di priorita' finite, i consigli e le misure dell'apertura. Solo correzioni.
+
+### Fixed
+- Pagina, in chiusura: nota e voce dell'apertura in un blocco a parte, campi vuoti per le note nuove; passi spuntati in base alle prove;
+  nascosti «Serve la tua mano», «Quanto tempo hai?», consigli, cambi e voci aggiunte all'apertura; testimone senza testi vecchi.
+- `leggi-conferma.mjs`: in chiusura `note` e `voce_nuova` contengono solo il testo nuovo; quello vecchio sta in `gia_lavorate_in_apertura`.
+- `chiusura.mjs`: si ferma se una riga della nota di apertura o una domanda non ha un esito (campo `apertura` di `prove.json`).
+- `verifica-card.mjs`: respinge una chiusura senza quegli esiti. `prepara-scrivania.mjs --chiusura`: tiene solo le misure rifatte.
+
 ## [marketplace 1.30.0] - swe 1.28.0 - 2026-12-24
 
 > **S236 (Hub), richiesta dell'owner:** la card di una sessione nuova sovrascriveva quella di prima. Solo correzioni.

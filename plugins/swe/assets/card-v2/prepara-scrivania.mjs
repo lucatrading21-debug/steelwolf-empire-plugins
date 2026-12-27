@@ -2,7 +2,7 @@
 /* Card v2 (L11.96), base uguale per ogni scrivania, Hub compreso. SOLA LETTURA sul repository: scrive solo nella cartella di uscita.
  * Uso: node prepara-scrivania.mjs --root=<SteelWolf_Empire> --slug=<slug> --out=<cartella> [--avvio=trig_...] [--chiusura]
  *      node prepara-scrivania.mjs --root= --slug= --out= --segna [--pagina=<uuid>] [--sigilla]   (solo card.json in --out: pagina della sessione, sola lettura)
- * --chiusura: tiene la card confermata che c'e' gia' in --out e rinnova solo dati.json, misura di GitHub e avvio.
+ * --chiusura: tiene la card confermata che c'e' gia' in --out e rinnova solo dati.json, le due misure di GitHub e avvio. Le altre misure erano dell'apertura e si tolgono.
  * Genera card.json e dati.json da: indice dei progetti, git, ricevute, briefing della sessione dopo (blocco swe-model),
  * scheda _session/status.yaml, PROJECT_CHECKLIST.md. Cio' che non c'e' non compare: nessun dato si inventa.
  * Blocco facoltativo ```card-v2 {json}``` nello stesso briefing: decisioni, scadenze, lotti, consigli, scritti dalla chiusura.
@@ -57,7 +57,7 @@ const G = { generato: ora, base: "scrivania", slug: P.slug, empire: M.empire.nom
 const nt = br.match(/```text\n([\s\S]*?)\n```/); if (nt) M.notaCoord = nt[1];
 const cv = !CHIUDE && br.match(/```card-v2[ \t]*\n([\s\S]*?)\n```/); if (!cv && !CHIUDE && br.includes("```card-v2")) stop("blocco card-v2 presente ma non leggibile"); if (cv) { let x; try { x = JSON.parse(cv[1]); } catch { stop("blocco card-v2 non leggibile"); } const AMMESSI = ["titolo", "teServe", "decisioni", "lotti", "scadenze", "consigli", "nomi", "attende", "nasce", "lezioni", "premortem", "pianoApertura", "pianoVoci", "cambi", "fatte"], ACCODA = ["teServe", "premortem", "cambi"]; /* questi si aggiungono a cio' che e' stato misurato, non lo sostituiscono */ for (const k in x) AMMESSI.includes(k) ? M[k] = ACCODA.includes(k) ? [...M[k], ...x[k]] : x[k] : stop("campo non ammesso nel blocco card-v2: " + k); }
 if (HUB) { if (!cv || !JSON.parse(cv[1]).pianoVoci) M.pianoVoci = { prefisso: "L11.", nome: "Conversione dei progetti (L11)" }; if (!M.pianoApertura.length) M.pianoApertura = priorita.flatMap(p => p.voci); }
-let F = M; if (CHIUDE) { if (!gia) stop("manca la card confermata in --out: riprenderla dalla pagina"); F = JSON.parse(gia); if (F.id !== M.id) stop(`in --out c'e' la card di ${F.id}, non di ${M.id}`); F = { ...F, misure: [M.misure[0], ...F.misure.filter(x => !/GitHub/.test(x.n))], giaAperta: true, chiusura: true }; delete F.avvio; }
+let F = M; if (CHIUDE) { if (!gia) stop("manca la card confermata in --out: riprenderla dalla pagina"); F = JSON.parse(gia); if (F.id !== M.id) stop(`in --out c'e' la card di ${F.id}, non di ${M.id}`); F = { ...F, misure: M.misure.slice(0, 2) /* le altre erano dell'apertura: vecchie */, giaAperta: true, chiusura: true }; delete F.avvio; }
 /* una pagina per sessione (S236): il nome porta il numero, la pagina gia' creata resta annotata */
 F.titoloPagina = `Card ${HUB ? "SteelWolf" : et} ${S}`; const primaCard = gia ? JSON.parse(gia) : null; if (primaCard?.id === F.id && primaCard.pagina) F.pagina = primaCard.pagina;
 if (o("avvio")) F.avvio = { trigger: o("avvio") };
